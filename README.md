@@ -103,7 +103,7 @@ HyperFrames renderuje lokalne kompozycje HTML/GSAP. Natywne projekty `.hype` wym
 | Przypięte repozytoria rozszerzeń | **38** | Zewnętrzne paczki ze skillami, recepturami, szablonami i przykładami |
 | Katalog efektów ruchu | **637 efektów i 11 receptur** | Zewnętrzny katalog do doboru efektów. Niektóre wpisy mają przykładowy klip i szablon HTML |
 | Efekty dźwiękowe w repo | **126** | Pliki WAV i MP3. Przed wykorzystaniem sprawdź [status praw do mediów](docs/MEDIA_RIGHTS.md) |
-| Lokalne presety i atlas stylów | **13 presetów Canvas i 14 stylów atlasu** | Presety pokazują ruch w przeglądarce, a atlas pomaga wybrać kierunek filmu |
+| Lokalne presety i atlas stylów | **19 presetów Canvas (w tym pakiet trendów 2026) i 14 stylów atlasu** | Presety pokazują ruch w przeglądarce, a atlas pomaga wybrać kierunek filmu |
 
 Aby pobrać sam katalog efektów i znaleźć przykłady, uruchom z katalogu głównego repo:
 
@@ -174,7 +174,11 @@ python3 -m http.server 8000
 
 ## Jakie style animacji są wbudowane?
 
-**13 działających presetów Canvas** możesz obejrzeć i przewijać w lokalnym laboratorium. To demonstracje ruchu i punkty wyjścia do scen; agent dopasowuje je do filmu i kontraktu renderowania HyperFrames.
+**19 działających presetów Canvas** możesz obejrzeć i przewijać w lokalnym laboratorium. To demonstracje ruchu i punkty wyjścia do scen; agent dopasowuje je do filmu i kontraktu renderowania HyperFrames.
+
+![Pakiet trendów 2026: Liquid Glass, Retro Film, Grunge Street, Audio-Reactive, Split-Stack z napisami karaoke, Glitch Cut](docs/images/trend-pack-2026.webp)
+
+*Pakiet trendów 2026 — klatki z laboratorium Canvas (syntetyczne demo, nie produkcja klienta). Kiedy którego użyć: [trends-2026.md](skills/creative-director/references/trends-2026.md).*
 
 | Rodzina | Wbudowane presety | Zastosowanie |
 |---|---|---|
@@ -183,6 +187,7 @@ python3 -m http.server 8000
 | Fotografia i collage | Flat Pop, Cartoon Collage | Wycinanki, produkt, lekki storytelling |
 | Wyjaśnianie | Visual Journalism, White Catalog, Continuous Action | Czytelne mechanizmy, porównania, sekwencje przyczynowe |
 | Kontrast i światło | Brutalist Mono, Luxury Dark | Typografia, zdecydowane cięcia, subtelne światło |
+| Trendy 2026 | Liquid Glass, Retro Film, Grunge Street, Audio-Reactive, Split-Stack Captions, Glitch Cut | Reels/TikTok/Shorts: pionowy hook, napisy karaoke, beat-sync, przejścia glitch, szkło, klimat taśmy filmowej |
 
 **14 receptur art direction** w atlasie: kinetic typography, product UI, explainer, cinematic 3D, hand-drawn, collage, pixel, cartoon, low-poly, generative, retro, photoreal, isometric line-art i flat vector. Receptura opisuje kierunek; nie oznacza zainstalowanego silnika 3D ani dostępnego generatora wideo.
 
@@ -296,7 +301,7 @@ i `walk-talk compose` tworzą edytowalne źródła HyperFrames z dostarczonych m
 generowanie ujęć i segmentacja korzystają z osobno dostępnych narzędzi.
 [Skill](skills/kinetic-walk-talk/SKILL.md) · [Instrukcja i przykład JSON](docs/KINETIC_WALK_TALK.md).
 
-**Motion, nie slajdy** — 13 deterministycznych stylów Canvas z `seek(t)` w laboratorium [examples/motion-styles](examples/motion-styles/README.md): Riso Print, Décollage, Optical Moiré oraz 10 nowych kierunków: **Grainy Gradient**, **Poster Color-Block**, **Flat Pop z wycinkami zdjęć**, **Visual Journalism**, **Vintage Sketch**, **Cartoon Collage**, **White Catalog**, **Brutalist Mono**, **Luxury Dark** i **Continuous Action**. Do tego:
+**Motion, nie slajdy** — 19 deterministycznych stylów Canvas z `seek(t)` w laboratorium [examples/motion-styles](examples/motion-styles/README.md): Riso Print, Décollage, Optical Moiré oraz 10 nowych kierunków: **Grainy Gradient**, **Poster Color-Block**, **Flat Pop z wycinkami zdjęć**, **Visual Journalism**, **Vintage Sketch**, **Cartoon Collage**, **White Catalog**, **Brutalist Mono**, **Luxury Dark** i **Continuous Action**, a także **pakiet trendów 2026**: **Liquid Glass**, **Retro Film**, **Grunge Street**, **Audio-Reactive**, **Split-Stack z napisami karaoke** i **Glitch Cut** — opis, zastosowania i pułapki w [trends-2026.md](skills/creative-director/references/trends-2026.md). Do tego:
 
 - `python -S studio.py directions brief --for "aplikacja AI dla studentów"` — szkielet style briefu, 3 kandydackie koncepty z menu 19 konceptów openerów i 3 kierunki stylu z 10;
 - `python -S studio.py directions compare "FP1" "FP2"` — czy nowy film różni się strukturą od poprzedniego (odcisk: koncept · sceny · obiekty · otwarcie · zakończenie);

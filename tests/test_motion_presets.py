@@ -19,7 +19,8 @@ class MotionPresetTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         styles = json.loads(result.stdout)['styles']
         expected = {'riso-print','decollage-time-layers','optical-moire','grainy-gradient','poster-color-block','flat-pop',
-                    'visual-journalism','vintage-sketch','cartoon-collage','white-catalog','brutalist-mono','luxury-dark','continuous-action'}
+                    'visual-journalism','vintage-sketch','cartoon-collage','white-catalog','brutalist-mono','luxury-dark','continuous-action',
+                    'liquid-glass','retro-film','grunge-street','audio-reactive','split-stack-captions','glitch-cut'}
         self.assertEqual({s['slug'] for s in styles}, expected)
         directions = json.loads((ROOT/'config/motion-directions.json').read_text(encoding='utf-8'))
         known = {d['slug'] for menu in ('style_directions','explainer_modes') for d in directions[menu]}
@@ -27,6 +28,10 @@ class MotionPresetTests(unittest.TestCase):
             if 'direction' in style:
                 self.assertIn(style['direction'], known, style['slug'])
                 self.assertTrue(style['idea_source'].startswith('https://'))
+        for style in styles:
+            if 'trend' in style:
+                self.assertTrue(style['idea_source'].startswith('https://'), style['slug'])
+                self.assertTrue(style['trend']['use_for'] and style['trend']['avoid'], style['slug'])
         for style in styles:
             selected = self.cli(style['slug'])
             self.assertEqual(selected.returncode, 0, selected.stderr)

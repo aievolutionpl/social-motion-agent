@@ -80,7 +80,7 @@ Make the hero/first screen, one key scene, or the supplied UI's accurate still f
 
 Use [Visual recipes](references/visual-recipes.md) and `python -S studio.py styles` to choose a starting composition, Style Lock recipe and motion vocabulary. Use the smallest specialist set that improves the result: one lead mode, one art direction, then audio, captions, data or capture guidance only when needed.
 
-For openers, promos, kinetic typography and explainers built as HTML/Canvas scenes, or a draft that feels like a slideshow, read [Motion, not slides](references/motion-not-slides.md): structural test, style brief with structure fingerprint, and `studio.py directions` menus (10 style directions, 19 opener concepts, 6 explainer modes). Run `studio.py motion lint <scene.html>` before `polish`.
+For openers, promos, kinetic typography and explainers built as HTML/Canvas scenes, or a draft that feels like a slideshow, read [Motion, not slides](references/motion-not-slides.md): structural test, style brief with structure fingerprint, and `studio.py directions` menus (10 style directions, 19 opener concepts, 6 explainer modes). Run `studio.py motion lint <scene.html>` before `polish`. When the brief asks for a current, trending or platform-native look, read [Trends 2026](references/trends-2026.md) for the trend → preset map and vertical-first packaging rules.
 
 For words, captions and narration, read [Humanizer](references/humanizer.md). For generic composition, UI slop or motion problems, read [Anti-slop review](references/anti-slop.md).
 

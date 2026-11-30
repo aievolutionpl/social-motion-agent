@@ -265,6 +265,164 @@
     else draw();
   };
 
+  /* ---- 2026 trend pack: liquid glass, retro film, grunge street, audio-reactive, split-stack captions, glitch cut ---- */
+  /* Offscreen layer with every piece of state reset, so a frame never depends on the previous one. */
+  const freshLayer = fill => { const g = lctx; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.setLineDash([]); g.shadowColor = 'transparent'; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = fill; g.fillRect(0, 0, W, H); return g; };
+  const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+
+  /* Liquid glass: refractive, blurred panels magnify a living gradient field; a specular sheen travels along the edge. */
+  R['liquid-glass'] = (t, c, a) => {
+    const g = freshLayer(c[0]);
+    [[c[1], .32, .7, 0], [c[2], .42, .55, 2.1], [c[3], .26, .9, 4.2], [c[1], .5, .4, 5.6]].forEach(([col, rx, ry, ph], i) => {
+      const x = 400 + Math.cos(t * a.speed + ph) * W * rx, y = 250 + Math.sin(t * a.speed * 1.3 + ph) * H * ry * .5, r = 190 + 40 * Math.sin(t * .7 + i);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    });
+    g.strokeStyle = c[4]; g.globalAlpha = .1; g.lineWidth = 2; g.beginPath(); const sh = mod(t * 18, 28); for (let x = -160; x < W + 40; x += 28) { g.moveTo(x + sh, 0); g.lineTo(x + sh + 140, H); } g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = c[4]; g.font = '800 150px system-ui, "Segoe UI", sans-serif'; g.fillText('clarity', 60 - t * 12, 320);
+    ctx.drawImage(layer, 0, 0);
+    const lens = (cx, cy, w, h, r, k, blur, tint) => {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18; ctx.fillStyle = 'rgba(0,0,0,.01)'; rrect(ctx, cx - w / 2, cy - h / 2, w, h, r); ctx.fill(); ctx.restore();
+      ctx.save(); rrect(ctx, cx - w / 2, cy - h / 2, w, h, r); ctx.clip();
+      ctx.filter = `blur(${blur}px) saturate(1.5)`; ctx.drawImage(layer, 0, 0, W, H, cx - cx * k, cy - cy * k, W * k, H * k); ctx.filter = 'none';
+      ctx.fillStyle = tint; ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      const sp = mod(t / a.sheen_period, 1), sx = lerp(cx - w, cx + w, sp), sheen = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0);
+      sheen.addColorStop(0, 'rgba(255,255,255,0)'); sheen.addColorStop(.5, 'rgba(255,255,255,.22)'); sheen.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sheen; ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      ctx.restore();
+      const edge = ctx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2); edge.addColorStop(0, 'rgba(255,255,255,.85)'); edge.addColorStop(.5, 'rgba(255,255,255,.12)'); edge.addColorStop(1, 'rgba(255,255,255,.55)');
+      ctx.strokeStyle = edge; ctx.lineWidth = 1.5; rrect(ctx, cx - w / 2 + .75, cy - h / 2 + .75, w - 1.5, h - 1.5, r); ctx.stroke();
+    };
+    const enter = backOut(prog(t, .1, 1), 1.3), pw = 380 + 40 * Math.sin(t * .8), ph = 230 * enter, pcx = 400 + Math.sin(t * .5) * 70, pcy = 250 + Math.cos(t * .4) * 16;
+    if (ph > 4) lens(pcx, pcy, pw, ph, Math.min(48, ph / 2), a.refraction, a.blur, 'rgba(255,255,255,.08)');
+    ctx.globalAlpha = eOut(prog(t, .7, .6)); ctx.fillStyle = c[4]; ctx.font = '600 15px system-ui, sans-serif'; ctx.fillText('LIQUID GLASS · 2026', pcx - pw / 2 + 34, pcy - 52);
+    ctx.font = '700 40px system-ui, "Segoe UI", sans-serif'; ctx.fillText('Clear by design', pcx - pw / 2 + 34, pcy + 2);
+    const on = eIO(prog(mod(t, 4), 1.6, .5)) - eIO(prog(mod(t, 4), 3.4, .5)); ctx.fillStyle = 'rgba(255,255,255,.18)'; rrect(ctx, pcx - pw / 2 + 34, pcy + 30, 76, 36, 18); ctx.fill();
+    ctx.fillStyle = c[4]; ctx.beginPath(); ctx.arc(pcx - pw / 2 + 52 + on * 40, pcy + 48, 13, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    const orbit = t * .9, ox = 400 + Math.cos(orbit) * 300, oy = 250 + Math.sin(orbit) * 170; lens(ox, oy, 96, 96, 48, a.refraction + .22, 2, 'rgba(255,255,255,.04)');
+  };
+
+  /* Retro film: gate weave and flicker quantized to film fps, light leak sweep, dust, sprocket gate, title card. */
+  R['retro-film'] = (t, c, a) => {
+    const f = Math.floor(t * a.fps), wx = (hash(f, 1) - .5) * a.weave * 2, wy = (hash(f, 2) - .5) * a.weave * 2;
+    ctx.save(); ctx.translate(wx, wy);
+    const sky = ctx.createLinearGradient(0, 0, 0, 360); sky.addColorStop(0, c[4]); sky.addColorStop(.55, c[2]); sky.addColorStop(1, c[1]); ctx.fillStyle = sky; ctx.fillRect(40, -10, 720, 520);
+    const sunY = 250 + t * 5; ctx.fillStyle = c[1]; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(520, sunY, 62, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    [[c[4], 330, .012, 30, 0], [c[3], 370, .02, 22, 1.7], [c[0], 410, .028, 16, 3.1]].forEach(([col, base, fq, amp, ph], i) => {
+      ctx.fillStyle = col; ctx.globalAlpha = i === 2 ? 1 : .85; ctx.beginPath(); ctx.moveTo(40, 520); const drift = t * (6 + i * 10);
+      for (let x = 40; x <= 760; x += 10) ctx.lineTo(x, base + Math.sin((x + drift) * fq + ph) * amp); ctx.lineTo(760, 520); ctx.closePath(); ctx.fill();
+    });
+    ctx.globalAlpha = 1; ctx.strokeStyle = c[0]; ctx.lineWidth = 2.2;
+    for (let i = 0; i < 4; i++) { const bx = mod(120 + i * 70 + t * (24 + i * 5), 760) + 20, by = 130 + i * 18 + Math.sin(t * 2 + i) * 6, wing = 7 + Math.sin(t * 9 + i * 2) * 4; ctx.beginPath(); ctx.moveTo(bx - 10, by - wing); ctx.lineTo(bx, by); ctx.lineTo(bx + 10, by - wing); ctx.stroke(); }
+    const tp = eOut(prog(t, 1, 1.6)); ctx.globalAlpha = tp; ctx.fillStyle = c[1]; ctx.font = 'italic 700 64px Georgia, "Times New Roman", serif';
+    const title = 'Summer ’79', sp = lerp(18, 4, tp), tw = spacedWidth(ctx, title, sp); spaced(ctx, title, 400 - tw / 2, 120, sp);
+    ctx.font = '400 16px "Courier New", monospace'; const sub = 'REEL 01 · HOME MOVIES'; ctx.fillText(sub, 400 - ctx.measureText(sub).width / 2, 150); ctx.globalAlpha = 1;
+    ctx.restore();
+    ctx.fillStyle = '#000'; ctx.globalAlpha = hash(f, 3) * a.flicker; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    const lp = mod(t / a.leak_every, 1), li = Math.sin(Math.PI * clamp(lp / .5)), lx = lerp(-120, 920, lp);
+    if (li > 0) { ctx.globalCompositeOperation = 'screen'; const leak = ctx.createRadialGradient(lx, 120, 0, lx, 120, 360); leak.addColorStop(0, c[2]); leak.addColorStop(.4, c[3] + '99'); leak.addColorStop(1, c[3] + '00'); ctx.globalAlpha = li * .85; ctx.fillStyle = leak; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    ctx.fillStyle = c[0]; for (let i = 0; i < 7; i++) if (hash(f, i + 10) < .45) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(60 + hash(f, i + 20) * 680, hash(f, i + 30) * H, .8 + hash(f, i + 40) * 2.6, 0, Math.PI * 2); ctx.fill(); }
+    const sc = Math.floor(t * 3); if (hash(sc, 9) < .6) { ctx.strokeStyle = c[1]; ctx.globalAlpha = .28; ctx.lineWidth = 1; ctx.beginPath(); const sx = 60 + hash(sc, 8) * 680; ctx.moveTo(sx, 0); ctx.lineTo(sx + 6, H); ctx.stroke(); }
+    ctx.globalAlpha = 1; grain(t, a.grain, a.fps, 'overlay');
+    const vig = ctx.createRadialGradient(400, 250, 180, 400, 250, 470); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0a0806'; ctx.fillRect(0, 0, 42, H); ctx.fillRect(758, 0, 42, H); ctx.fillStyle = c[1]; ctx.globalAlpha = .75;
+    const hole = mod(f * 7, 40); for (let y = -40 + hole; y < H; y += 40) { rrect(ctx, 12, y, 18, 24, 4); ctx.fill(); rrect(ctx, 770, y, 18, 24, 4); ctx.fill(); }
+    ctx.globalAlpha = .9; ctx.font = '700 13px "Courier New", monospace'; const ff = String(f % a.fps).padStart(2, '0'), ss = String(Math.floor(t)).padStart(2, '0'); ctx.fillText(`00:00:${ss}:${ff}  ${a.fps} FPS`, 560, 482); ctx.globalAlpha = 1;
+  };
+
+  /* Grunge street: xerox paper, stencil type slammed on every beat, stop-motion jitter, tape, spray splats, hand scribble. */
+  R['grunge-street'] = (t, c, a) => {
+    const beat = 60 / a.bpm, b = Math.floor(t / beat), local = (t - b * beat) / beat, step = Math.floor(t * 12), jit = i => (hash(step, i) - .5) * a.jitter * 2, v = mod(b, 4);
+    for (let i = 0; i < 26; i++) { ctx.fillStyle = c[1]; ctx.globalAlpha = .04 + hash(b, i) * .06; ctx.fillRect(hash(b, i + 1) * W, hash(b, i + 2) * H, 40 + hash(b, i + 3) * 160, 2 + hash(b, i + 4) * 6); } ctx.globalAlpha = 1;
+    const block = [c[2], c[3], c[1], c[2]][v]; ctx.save(); ctx.translate(400 + jit(1), 250 + jit(2)); ctx.rotate((hash(b, 5) - .5) * .16); ctx.fillStyle = block; ctx.fillRect(-340 + (hash(b, 6) - .5) * 40, -105, 680, 230); ctx.restore();
+    const splats = 3 + Math.floor(hash(b, 7) * 3), grow = eOut(local / .15);
+    for (let s = 0; s < splats; s++) { const sx = 80 + hash(b, s + 60) * 640, sy = 60 + hash(b, s + 70) * 380, col = s % 2 ? c[2] : c[1]; ctx.fillStyle = col; ctx.globalAlpha = .88;
+      for (let d = 0; d < 14; d++) { const an = hash(s, d) * Math.PI * 2, dist = hash(d, s + 3) * 46 * grow, r = (d ? 2 + hash(d, s + 9) * 7 : 18) * grow; ctx.beginPath(); ctx.arc(sx + Math.cos(an) * dist, sy + Math.sin(an) * dist, r, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.globalAlpha = 1;
+    const word = a.words[mod(b, a.words.length)], slam = lerp(1.35, 1, backOut(local / .14, 2.2)), ink = block === c[1] ? c[0] : c[1];
+    ctx.save(); ctx.translate(400 + jit(3), 270 + jit(4)); ctx.rotate((hash(b, 8) - .5) * .1); ctx.scale(slam, slam);
+    ctx.font = '900 150px Impact, "Arial Black", sans-serif'; const fit = Math.min(1, 600 / ctx.measureText(word).width); ctx.scale(fit, fit);
+    const ww = ctx.measureText(word).width; ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.fillText(word, 0, 50);
+    ctx.fillStyle = block; for (let y = -55; y < 60; y += 38) ctx.fillRect(-ww / 2 - 10, y, ww + 20, 5); ctx.restore();
+    ctx.fillStyle = c[3]; ctx.globalAlpha = .78; [[70, 60, -.5], [700, 430, .4]].forEach(([x, y, r], i) => { ctx.save(); ctx.translate(x + jit(10 + i), y + jit(12 + i)); ctx.rotate(r); ctx.fillRect(-70, -16, 140, 32); ctx.restore(); }); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c[2] === block ? c[1] : c[2]; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawn(eOut(prog(local, .2, .5)), 900, () => { ctx.moveTo(200 + jit(20), 380); for (let k = 1; k <= 10; k++) ctx.lineTo(200 + k * 40 + jit(20 + k), 380 + (k % 2 ? -14 : 12)); });
+    ctx.fillStyle = c[1]; ctx.font = '700 15px "Courier New", monospace'; ctx.textAlign = 'left'; ctx.fillText('VOL.03 — CITY NOISE — ' + String(b + 1).padStart(3, '0'), 40 + jit(30), 470);
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 9; x++) { ctx.beginPath(); ctx.arc(640 + x * 16, 30 + y * 16, 1 + ((x + y) % 4) * 1.3, 0, Math.PI * 2); ctx.fill(); }
+    grain(t, a.ink_grain, 12, 'multiply');
+  };
+
+  /* Audio-reactive: a synthetic kick/snare/hat envelope drives a radial spectrum, rings and a pulsing word (not real audio analysis). */
+  R['audio-reactive'] = (t, c, a) => {
+    const beat = 60 / a.bpm, b = Math.floor(t / beat), local = t - b * beat, kick = Math.exp(-local * a.decay), snare = b % 2 ? Math.exp(-local * a.decay * 1.6) : 0, hat = Math.exp(-mod(t, beat / 2) * 14) * .4;
+    const glow = ctx.createRadialGradient(400, 250, 0, 400, 250, 420); glow.addColorStop(0, c[1] + 'cc'); glow.addColorStop(1, c[0] + '00'); ctx.globalAlpha = .3 + .5 * kick; ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    for (let k = 0; k < 3; k++) { const age = local + k * beat; if (b - k < 0) continue; ctx.strokeStyle = k % 2 ? c[3] : c[2]; ctx.lineWidth = 3; ctx.globalAlpha = clamp(1 - age / (3 * beat)); ctx.beginPath(); ctx.arc(400, 250, 96 + age * 240, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.lineCap = 'round';
+    for (let i = 0; i < a.bars; i++) {
+      const an = i / a.bars * Math.PI * 2 - Math.PI / 2, band = i / a.bars, low = band < .25 || band > .75, val = .18 + (low ? kick : .4 * kick + .8 * snare * hash(i, b)) * (.55 + .45 * hash(i, b + 1)) + hat * hash(i, 7) * .6 + .06 * Math.sin(t * 3 + i * .5);
+      const r0 = 104 + 6 * kick, len = 12 + 130 * clamp(val); ctx.strokeStyle = i % 2 ? c[2] : c[3]; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(400 + Math.cos(an) * r0, 250 + Math.sin(an) * r0); ctx.lineTo(400 + Math.cos(an) * (r0 + len), 250 + Math.sin(an) * (r0 + len)); ctx.stroke();
+    }
+    ctx.lineCap = 'butt'; const pulse = 1 + .1 * kick; ctx.fillStyle = c[4]; ctx.beginPath(); ctx.arc(400, 250, 84 * pulse, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(400, 250); ctx.scale(pulse, pulse); ctx.fillStyle = c[0]; ctx.font = '900 40px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(['FEEL', 'THE', 'DROP', 'NOW'][mod(b, 4)], 0, 2); ctx.restore();
+    ctx.strokeStyle = c[2]; ctx.lineWidth = 2; ctx.globalAlpha = .8; ctx.beginPath(); for (let x = 0; x <= W; x += 4) ctx.lineTo(x, 455 + Math.sin(x * .05 + t * 8) * 18 * (kick + snare * .6) + Math.sin(x * .13 - t * 5) * 5); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c[4]; ctx.globalAlpha = .6; ctx.font = '600 13px "Courier New", monospace'; ctx.fillText(`SYNTHETIC ${a.bpm} BPM ENVELOPE · beat ${b + 1}`, 24, 32); ctx.globalAlpha = 1;
+  };
+
+  /* Split-stack captions: 9:16 frame, story on top, retention loop below, karaoke word highlight, hook and progress bar. */
+  R['split-stack-captions'] = (t, c, a) => {
+    const fw = 270, fh = 480, fx = (W - fw) / 2, fy = 10, mid = fy + fh / 2;
+    ctx.fillStyle = c[5]; ctx.globalAlpha = .55; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText('TOP · story / speaker', 58, mid - 120); ctx.fillText('BOTTOM · retention loop', 58, mid + 130); ctx.fillText('captions on the seam', 560, mid + 6);
+    ctx.strokeStyle = c[5]; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(220, mid - 125); ctx.lineTo(fx - 8, mid - 125); ctx.moveTo(240, mid + 125); ctx.lineTo(fx - 8, mid + 125); ctx.moveTo(fx + fw + 8, mid); ctx.lineTo(552, mid); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.save(); rrect(ctx, fx, fy, fw, fh, 26); ctx.clip();
+    const top = ctx.createLinearGradient(fx, fy, fx + fw, mid); top.addColorStop(0, c[1]); top.addColorStop(1, c[2]); ctx.fillStyle = top; ctx.fillRect(fx, fy, fw, fh / 2);
+    const bob = Math.sin(t * 5.2) * 3, nod = Math.sin(t * 2.1) * .06; ctx.fillStyle = c[3]; ctx.save(); ctx.translate(fx + fw / 2, mid); ctx.rotate(nod);
+    ctx.beginPath(); ctx.moveTo(-95, 0); ctx.quadraticCurveTo(-90, -78, 0, -82); ctx.quadraticCurveTo(90, -78, 95, 0); ctx.fill(); ctx.beginPath(); ctx.arc(0, -128 + bob, 42, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = c[3]; ctx.fillRect(fx, mid, fw, fh / 2);
+    for (let k = 0; k < 5; k++) { const s = 150 - k * 26, rot = t * (.5 + k * .22) * (k % 2 ? -1 : 1); ctx.save(); ctx.translate(fx + fw / 2, mid + 130); ctx.rotate(rot); ctx.strokeStyle = [c[1], c[2], c[4], c[5], c[2]][k]; ctx.lineWidth = 6; rrect(ctx, -s / 2, -s / 2, s, s, 18); ctx.stroke(); ctx.restore(); }
+    const bp = mod(t * 1.1, 1), by = mid + 70 + (1 - Math.abs(Math.sin(Math.PI * bp))) * 120, squash = bp < .08 || bp > .92 ? 1.35 : 1; ctx.fillStyle = c[4];
+    ctx.beginPath(); ctx.ellipse(fx + fw / 2, Math.min(by, mid + 190), 16 * squash, 16 / squash, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = c[0]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx, mid); ctx.lineTo(fx + fw, mid); ctx.stroke();
+    const words = a.words, wi = Math.floor(t * a.words_per_second), active = mod(wi, words.length), group = Math.floor(active / 3) * 3, wordLocal = t * a.words_per_second - wi;
+    ctx.font = '900 26px "Arial Black", Impact, sans-serif'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const shown = words.slice(group, group + 3), widths = shown.map(w => ctx.measureText(w.toUpperCase()).width), total = widths.reduce((s, w) => s + w, 0) + 12 * (shown.length - 1); let x = fx + fw / 2 - total / 2;
+    shown.forEach((w, i) => { const isOn = group + i === active, sc = isOn ? lerp(a.highlight_pop, 1, eOut(wordLocal / .35)) : 1, cx = x + widths[i] / 2; ctx.save(); ctx.translate(cx, mid); ctx.scale(sc, sc);
+      if (isOn) { ctx.fillStyle = c[4]; rrect(ctx, -widths[i] / 2 - 7, -19, widths[i] + 14, 38, 9); ctx.fill(); }
+      if (!isOn) { ctx.strokeStyle = c[0]; ctx.lineWidth = 6; ctx.strokeText(w.toUpperCase(), -widths[i] / 2, 1); } ctx.fillStyle = isOn ? c[0] : c[5]; ctx.fillText(w.toUpperCase(), -widths[i] / 2, 1); ctx.restore(); x += widths[i] + 12; });
+    ctx.textBaseline = 'alphabetic';
+    const hk = clamp(1 - prog(t, 1.8, .3)); if (hk > 0) { const hs = backOut(prog(t, 0, .35), 2); ctx.save(); ctx.globalAlpha = hk; ctx.translate(fx + fw / 2, fy + 52); ctx.scale(hs, hs); ctx.font = '900 17px "Arial Black", sans-serif'; const hw = Math.min(fw - 24, ctx.measureText(a.hook).width + 28); ctx.fillStyle = c[5]; rrect(ctx, -hw / 2, -22, hw, 44, 10); ctx.fill(); ctx.fillStyle = c[0]; ctx.textAlign = 'center'; ctx.fillText(a.hook, 0, 6, fw - 40); ctx.restore(); }
+    ctx.strokeStyle = c[5]; ctx.globalAlpha = .7; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(fx + fw - 26, fy + 250 + i * 44, 13, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(fx, fy + fh - 5, fw, 5); ctx.fillStyle = c[4]; ctx.fillRect(fx, fy + fh - 5, fw * clamp(t / 10), 5);
+    ctx.restore(); ctx.strokeStyle = c[5]; ctx.lineWidth = 3; rrect(ctx, fx, fy, fw, fh, 26); ctx.stroke();
+  };
+
+  /* Glitch cut: two scenes, hard cut masked by band displacement, chromatic difference fringe, mosh blocks and scanlines. */
+  const glitchScene = (g, t, c, which) => {
+    const push = 1 + mod(t, 2.5) * .02; g.translate(400, 250); g.scale(push, push); g.translate(-400, -250);
+    if (which === 0) {
+      g.fillStyle = c[0]; g.fillRect(0, 0, W, H); g.strokeStyle = c[1]; g.globalAlpha = .18; g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= W; x += 32) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 0; y <= H; y += 32) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = c[3]; g.font = '900 110px "Arial Black", Impact, sans-serif'; g.fillText('SYSTEM', 70, 230); g.fillStyle = c[1]; g.fillText('ONLINE', 70, 340);
+      g.fillStyle = c[2]; g.font = '700 18px "Courier New", monospace'; g.fillText('> boot sequence 0x' + (1024 + Math.floor(t * 30)).toString(16), 74, 400);
+    } else {
+      g.fillStyle = c[4]; g.fillRect(0, 0, W, H); g.fillStyle = c[0]; g.font = '900 140px "Arial Black", Impact, sans-serif'; g.fillText('NEW', 60, 220); g.fillText('DROP', 60, 360);
+      g.fillStyle = c[2]; rrect(g, 560, 120, 180, 64, 32); g.fill(); g.fillStyle = c[3]; g.font = '800 30px system-ui, sans-serif'; g.fillText('26.11', 607, 163);
+    }
+  };
+  R['glitch-cut'] = (t, c, a) => {
+    const seg = Math.floor(t / a.cut_every), local = t - seg * a.cut_every, which = seg % 2, after = seg > 0 ? clamp(1 - local / a.glitch_seconds) : 0, before = clamp(1 - (a.cut_every - local) / (a.glitch_seconds * .5)), gi = Math.max(after, before);
+    const g = freshLayer(c[0]); glitchScene(g, t, c, which);
+    const f = Math.floor(t * 30);
+    if (gi <= 0) ctx.drawImage(layer, 0, 0);
+    else {
+      const bands = 16, bh = H / bands; ctx.fillStyle = c[0]; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < bands; i++) { const strong = hash(f, i + 50) > .55, off = (hash(f, i) - .5) * 2 * a.max_shift * gi * (strong ? 1 : .15); ctx.drawImage(layer, 0, i * bh, W, bh, off, i * bh, W, bh); }
+      ctx.globalCompositeOperation = 'difference'; ctx.globalAlpha = .55 * gi; ctx.drawImage(layer, a.rgb_split * gi, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .35 * gi; ctx.drawImage(layer, -a.rgb_split * gi, 2);
+      ctx.globalCompositeOperation = 'source-over';
+      for (let k = 0; k < 7; k++) if (hash(f, k + 90) < gi * .8) { ctx.globalAlpha = .75; ctx.fillStyle = [c[1], c[2], c[3]][k % 3]; ctx.fillRect(Math.floor(hash(f, k + 100) * 20) * 40, Math.floor(hash(f, k + 110) * 25) * 20, 40 + hash(f, k + 120) * 160, 6 + hash(f, k + 130) * 18); }
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = '#000'; ctx.globalAlpha = .12; for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.5); ctx.globalAlpha = 1;
+    ctx.fillStyle = which ? c[0] : c[3]; ctx.font = '700 12px "Courier New", monospace'; ctx.fillText(`CUT ${String(seg + 1).padStart(2, '0')} · glitch ${(gi * 100).toFixed(0)}%`, 640, 482);
+  };
+
   for (const p of presets) { if (!R[p.slug]) throw Error('No renderer for ' + p.slug); select.add(new Option(p.name, p.slug)); }
   const params = new URLSearchParams(location.search), initial = params.get('style');
   if (initial && !presets.some(p=>p.slug===initial)) throw Error('Unknown style: ' + initial);
@@ -278,7 +436,7 @@
   function draw(t) {
     if (!Number.isFinite(t)) throw new TypeError('Time must be finite');
     const p = presets.find(x=>x.slug===select.value);
-    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.setTransform(1,0,0,1,0,0); ctx.setLineDash([]); ctx.lineCap='butt'; ctx.lineJoin='miter'; ctx.shadowColor='transparent';
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.filter='none'; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.setTransform(1,0,0,1,0,0); ctx.setLineDash([]); ctx.lineCap='butt'; ctx.lineJoin='miter'; ctx.shadowColor='transparent';
     ctx.fillStyle=p.palette[0]; ctx.fillRect(0,0,W,H);
     R[p.slug](t, p.palette, p.parameters);
     ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';

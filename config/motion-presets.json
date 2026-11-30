@@ -220,6 +220,199 @@
       },
       "idea_source": "https://github.com/bangtutorial/bang-motion",
       "direction": "continuous-action"
+    },
+    {
+      "slug": "liquid-glass",
+      "name": "Liquid Glass Refraction",
+      "palette": [
+        "#0b1020",
+        "#7c5cff",
+        "#22d3ee",
+        "#ff6ad5",
+        "#f5f7ff"
+      ],
+      "parameters": {
+        "speed": 0.4,
+        "refraction": 1.08,
+        "blur": 14,
+        "sheen_period": 3.2
+      },
+      "idea_source": "https://graphicdesignjunction.com/2026/01/video-and-motion-creative-trends-2026/",
+      "trend": {
+        "name": "Bold minimalism + liquid glass",
+        "year": 2026,
+        "use_for": [
+          "app launch",
+          "SaaS UI",
+          "tech product",
+          "premium explainer"
+        ],
+        "avoid": "text-heavy panels; keep glass over a moving field or the effect reads as a flat blur"
+      }
+    },
+    {
+      "slug": "retro-film",
+      "name": "Retro Film Gate",
+      "palette": [
+        "#1a120b",
+        "#f1e3c6",
+        "#e0862b",
+        "#c2412d",
+        "#3b6e6a"
+      ],
+      "parameters": {
+        "fps": 24,
+        "weave": 2.5,
+        "flicker": 0.12,
+        "leak_every": 3.5,
+        "grain": 0.22
+      },
+      "idea_source": "https://graphicdesignjunction.com/2026/01/video-and-motion-creative-trends-2026/",
+      "direction": "retro-analog",
+      "trend": {
+        "name": "Retro film effect / cinematic opener",
+        "year": 2026,
+        "use_for": [
+          "lifestyle",
+          "travel",
+          "brand story",
+          "music"
+        ],
+        "avoid": "stacking every artifact at full strength; real film is subtle—pick weave, leak and grain, not all at max"
+      }
+    },
+    {
+      "slug": "grunge-street",
+      "name": "Grunge Street Opener",
+      "palette": [
+        "#e9e4d8",
+        "#111111",
+        "#ff3b1f",
+        "#ffd400"
+      ],
+      "parameters": {
+        "bpm": 120,
+        "jitter": 4,
+        "ink_grain": 0.35,
+        "words": [
+          "RAW",
+          "LOUD",
+          "NO RULES",
+          "STREET"
+        ]
+      },
+      "idea_source": "https://graphicdesignjunction.com/2026/01/video-and-motion-creative-trends-2026/",
+      "trend": {
+        "name": "Grunge street opener / cutout craft",
+        "year": 2026,
+        "use_for": [
+          "fashion",
+          "music",
+          "streetwear",
+          "event promo"
+        ],
+        "avoid": "more than 2 full-field color snaps per second; keep the cut on a measured beat"
+      }
+    },
+    {
+      "slug": "audio-reactive",
+      "name": "Audio-Reactive Pulse",
+      "palette": [
+        "#07070c",
+        "#6d28d9",
+        "#22d3ee",
+        "#f472b6",
+        "#f8fafc"
+      ],
+      "parameters": {
+        "bpm": 100,
+        "bars": 48,
+        "decay": 7
+      },
+      "idea_source": "https://www.opus.pro/blog/editing-aesthetics-dominating-short-form-2026",
+      "trend": {
+        "name": "Audio-reactive visuals / beat-sync editing",
+        "year": 2026,
+        "use_for": [
+          "music release",
+          "podcast audiogram",
+          "DJ / event",
+          "drop teaser"
+        ],
+        "avoid": "claiming music sync without a measured beat grid; this preset uses a synthetic envelope"
+      }
+    },
+    {
+      "slug": "split-stack-captions",
+      "name": "Split-Stack Karaoke Captions",
+      "palette": [
+        "#111316",
+        "#ff8a3d",
+        "#ff3d77",
+        "#1b1f3b",
+        "#ffe14d",
+        "#ffffff"
+      ],
+      "parameters": {
+        "words_per_second": 2.6,
+        "highlight_pop": 1.18,
+        "hook": "NOBODY TELLS YOU THIS",
+        "words": [
+          "this",
+          "one",
+          "edit",
+          "keeps",
+          "people",
+          "watching",
+          "until",
+          "the",
+          "very",
+          "end",
+          "of",
+          "it"
+        ]
+      },
+      "idea_source": "https://www.opus.pro/blog/editing-aesthetics-dominating-short-form-2026",
+      "trend": {
+        "name": "Stacked split-screen + word-by-word captions",
+        "year": 2026,
+        "use_for": [
+          "podcast clips",
+          "talking head",
+          "UGC",
+          "educational shorts"
+        ],
+        "avoid": "guessed word timings; real captions need measured word timestamps; keep captions out of platform UI zones"
+      }
+    },
+    {
+      "slug": "glitch-cut",
+      "name": "Glitch Cut Transition",
+      "palette": [
+        "#05060a",
+        "#00f0ff",
+        "#ff2bd6",
+        "#f4f4f4",
+        "#ffe600"
+      ],
+      "parameters": {
+        "cut_every": 2.5,
+        "glitch_seconds": 0.35,
+        "max_shift": 120,
+        "rgb_split": 12
+      },
+      "idea_source": "https://www.capcut.com/help/latest-capcut-editing-trends",
+      "trend": {
+        "name": "Glitch / high-energy transitions",
+        "year": 2026,
+        "use_for": [
+          "tech launch",
+          "gaming",
+          "drop reveal",
+          "hook transitions"
+        ],
+        "avoid": "glitching every cut; reserve it for 1-2 reveals and keep flashes below three per second"
+      }
     }
   ]
 }
