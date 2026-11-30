@@ -27,7 +27,7 @@ Read docs/EDITOR_WORKSPACE.md for exact JSON contracts. Use --help rather than i
 
 Use local GSAP and assets, a paused timeline, the repository's HyperFrames conventions and time-addressable scenes. No live random state, wall-clock animation or network-loaded fonts during capture. Keep the chosen format, readable holds and actual sound cues. Do not silently substitute a different engine or claim a native .hype application is installed.
 
-Choose style from the brief, not from a starter's default colors. The 13 Canvas presets are deterministic examples, the 14 atlas styles are recipes, and optional upstream libraries are instructions rather than provider access. Show 2–3 useful choices before a substantial undecided production. Honor existing choices/delegation. Read references/editor-session.md and references/feedback-loop.md from Creative Director.
+Choose style from the brief, not from a starter's default colors. The 19 Canvas presets (including the 2026 trend pack in skills/creative-director/references/trends-2026.md) are deterministic examples, the 14 atlas styles are recipes, and optional upstream libraries are instructions rather than provider access. Show 2–3 useful choices before a substantial undecided production. Honor existing choices/delegation. Read references/editor-session.md and references/feedback-loop.md from Creative Director.
 
 ## Verify and hand off
 

@@ -20,6 +20,9 @@ const slugs = require(path.join(__dirname, '..', 'config', 'motion-presets.json'
    await page.selectOption('#style','optical-moire');
    await page.selectOption('#style',slug);
    assert.equal(await hash(0),zero,slug+' must recover after switching');
+   for (const other of slugs) { if (other === slug) continue; await page.evaluate(([o,t])=>{window.selectStyle(o);window.seek(t)},[other,2]); }
+   await page.evaluate(s=>window.selectStyle(s),slug);
+   assert.equal(await hash(0),zero,slug+' must not inherit state from any other preset');
    assert.deepEqual(errors,[],slug+' page errors');
    console.log(slug+' deterministic and changes pixels');
   }
