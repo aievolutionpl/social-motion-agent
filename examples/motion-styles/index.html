@@ -227,7 +227,7 @@
     ctx.globalAlpha = 1;
     for (let i = 0; i < 40; i++) { const v = 8 + hash(i, 2) * 14, y = H - mod(t * v + hash(i, 1) * (H + 20), H + 20), x = hash(i) * W + Math.sin(t * .4 + i) * 6; ctx.fillStyle = c[2]; ctx.globalAlpha = .12 + hash(i, 3) * .2; ctx.beginPath(); ctx.arc(x, y, .8 + hash(i, 4) * 1.4, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalAlpha = 1;
-    lctx.clearRect(0, 0, W, H); lctx.font = '400 60px Didot, "Bodoni 72", "Bodoni MT", Georgia, serif'; lctx.textBaseline = 'alphabetic';
+    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'source-over'; lctx.filter = 'none'; lctx.clearRect(0, 0, W, H); lctx.font = '400 60px Didot, "Bodoni 72", "Bodoni MT", Georgia, serif'; lctx.textBaseline = 'alphabetic';
     const word = 'NOCTURNE', spacing = 14 + a.tracking_open * eOut(prog(t, 0, 7)), tw = spacedWidth(lctx, word, spacing);
     let x = 400 - tw / 2; for (const [i, ch] of [...word].entries()) { lctx.fillStyle = c[2]; lctx.globalAlpha = eOut(prog(t, .2 + i * .12, 1.4)); lctx.fillText(ch, x, 270); x += lctx.measureText(ch).width + spacing; }
     lctx.globalAlpha = 1; const phase = mod(t, a.sweep_period) / a.sweep_period;
@@ -383,9 +383,11 @@
     ctx.strokeStyle = c[0]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx, mid); ctx.lineTo(fx + fw, mid); ctx.stroke();
     const words = a.words, wi = Math.floor(t * a.words_per_second), active = mod(wi, words.length), group = Math.floor(active / 3) * 3, wordLocal = t * a.words_per_second - wi;
     ctx.font = '900 26px "Arial Black", Impact, sans-serif'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const shown = words.slice(group, group + 3), widths = shown.map(w => ctx.measureText(w.toUpperCase()).width), total = widths.reduce((s, w) => s + w, 0) + 12 * (shown.length - 1); let x = fx + fw / 2 - total / 2;
+    const shown = words.slice(group, group + 3), natural = shown.reduce((s, w) => s + ctx.measureText(w.toUpperCase()).width, 0) + 12 * (shown.length - 1), fitSize = Math.floor(26 * Math.min(1, (fw - 40) / (natural * a.highlight_pop + 14)));
+    ctx.font = `900 ${fitSize}px "Arial Black", Impact, sans-serif`;
+    const widths = shown.map(w => ctx.measureText(w.toUpperCase()).width), total = widths.reduce((s, w) => s + w, 0) + 12 * (shown.length - 1); let x = fx + fw / 2 - total / 2;
     shown.forEach((w, i) => { const isOn = group + i === active, sc = isOn ? lerp(a.highlight_pop, 1, eOut(wordLocal / .35)) : 1, cx = x + widths[i] / 2; ctx.save(); ctx.translate(cx, mid); ctx.scale(sc, sc);
-      if (isOn) { ctx.fillStyle = c[4]; rrect(ctx, -widths[i] / 2 - 7, -19, widths[i] + 14, 38, 9); ctx.fill(); }
+      if (isOn) { ctx.fillStyle = c[4]; rrect(ctx, -widths[i] / 2 - 7, -fitSize * .73, widths[i] + 14, fitSize * 1.46, 9); ctx.fill(); }
       if (!isOn) { ctx.strokeStyle = c[0]; ctx.lineWidth = 6; ctx.strokeText(w.toUpperCase(), -widths[i] / 2, 1); } ctx.fillStyle = isOn ? c[0] : c[5]; ctx.fillText(w.toUpperCase(), -widths[i] / 2, 1); ctx.restore(); x += widths[i] + 12; });
     ctx.textBaseline = 'alphabetic';
     const hk = clamp(1 - prog(t, 1.8, .3)); if (hk > 0) { const hs = backOut(prog(t, 0, .35), 2); ctx.save(); ctx.globalAlpha = hk; ctx.translate(fx + fw / 2, fy + 52); ctx.scale(hs, hs); ctx.font = '900 17px "Arial Black", sans-serif'; const hw = Math.min(fw - 24, ctx.measureText(a.hook).width + 28); ctx.fillStyle = c[5]; rrect(ctx, -hw / 2, -22, hw, 44, 10); ctx.fill(); ctx.fillStyle = c[0]; ctx.textAlign = 'center'; ctx.fillText(a.hook, 0, 6, fw - 40); ctx.restore(); }
@@ -408,7 +410,7 @@
   };
   R['glitch-cut'] = (t, c, a) => {
     const seg = Math.floor(t / a.cut_every), local = t - seg * a.cut_every, which = seg % 2, after = seg > 0 ? clamp(1 - local / a.glitch_seconds) : 0, before = clamp(1 - (a.cut_every - local) / (a.glitch_seconds * .5)), gi = Math.max(after, before);
-    const g = freshLayer(c[0]); glitchScene(g, t, c, which);
+    const g = freshLayer(c[0]); g.save(); glitchScene(g, t, c, which); g.restore();
     const f = Math.floor(t * 30);
     if (gi <= 0) ctx.drawImage(layer, 0, 0);
     else {
@@ -438,7 +440,7 @@
     const p = presets.find(x=>x.slug===select.value);
     ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.filter='none'; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.setTransform(1,0,0,1,0,0); ctx.setLineDash([]); ctx.lineCap='butt'; ctx.lineJoin='miter'; ctx.shadowColor='transparent';
     ctx.fillStyle=p.palette[0]; ctx.fillRect(0,0,W,H);
-    R[p.slug](t, p.palette, p.parameters);
+    ctx.save(); R[p.slug](t, p.palette, p.parameters); ctx.restore();
     ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
     document.querySelector('#clock').textContent=t.toFixed(2)+' s';
   }
