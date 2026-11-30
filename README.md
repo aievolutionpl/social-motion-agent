@@ -248,7 +248,7 @@ python -S studio.py setup                           # przypięte zależności No
 
 # Nowy film
 python -S studio.py plan "20 s rolka 9:16 o nowej kolekcji"   # trasa i następne kroki
-python -S studio.py new --kind shorts --format 9:16 --brief "..."  # produkcja w output/jobs/
+python -S studio.py new "Rolka kolekcji" --kind shorts --format 9:16   # produkcja w output/jobs/
 python -S studio.py resume JOB                                # kontynuuj niedokończony etap
 python -S studio.py render-html JOB                           # lint + render HyperFrames
 python -S studio.py pack JOB                                  # spakuj po kontroli i recenzji
