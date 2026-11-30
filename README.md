@@ -1,28 +1,72 @@
 # Social Motion Agent
 
-![Social Motion Agent — materiały, wybór stylu, montaż i feedback](docs/images/motion-agent-workflow.png)
+**Twój AI montażysta i motion designer. Pracuje w terminalu, renderuje lokalnie, a każdą decyzję zostawia tobie.**
 
-*Ilustracja koncepcyjna wygenerowana AI. Pokazuje proces współpracy, nie zrzut działającej aplikacji.*
+[![Kinetic Film — 30-sekundowy film wyrenderowany lokalnie przez Social Motion Agent](docs/images/kinetic-launch.gif)](docs/media/kinetic-launch.mp4)
 
-**Twój partner do montażu i motion designu — od pomysłu do filmu, który możesz obejrzeć, ocenić i dopracować.**
+*Fragment filmu wyrenderowanego przez repo · [obejrzyj MP4](docs/media/kinetic-launch.mp4) · [źródła i sposób odtworzenia](examples/kinetic-launch/README.md)*
 
-Daj agentowi nagrania, zdjęcia lub temat. Social Motion Agent pomaga wybrać opowieść, styl, rytm i dźwięk, a potem prowadzi montaż oraz tworzenie animowanych scen. Przed produkcją pokazuje konkretne kierunki i tłumaczy, co każdy z nich da twojemu filmowi.
+Social Motion Agent to zestaw instrukcji, narzędzi i silników renderowania dla agentów AI z terminalem: **Claude Code, Codex i Hermes**. Otwierasz repo w agencie, dajesz mu nagrania, zdjęcia albo sam temat. Agent proponuje kierunki, buduje sceny, renderuje MP4 na twoim komputerze, ogląda wynik i poprawia go według twoich uwag.
 
-Ty decydujesz, co zachować i co zmienić. Agent przygotowuje źródła, renderuje podgląd, sprawdza wynik i wprowadza uzgodnione poprawki.
+[Jak to działa](#jak-to-działa) · [Szybki start](#szybki-start) · [Co możesz zrobić](#co-możesz-zrobić) · [Style i efekty](#style-efekty-i-trendy) · [Budowa repo](#budowa-repozytorium) · [Komendy](#najważniejsze-komendy) · [FAQ](#najczęstsze-pytania) · [English](docs/README.en.md)
 
-[Szybki start](#szybki-start-z-agentem) · [Możliwości](#co-możesz-zrobić) · [Skille i efekty](#ile-jest-skilli-i-efektów) · [Współtworzenie](#autor-licencja-i-współtworzenie) · [English](docs/README.en.md)
+---
 
-## Szybki start z agentem
+## Dlaczego warto
 
-1. **Otwórz repo w agencie.** Skopiuj adres `https://github.com/aievolutionpl/social-motion-agent.git` i poproś Codexa, Claude Code lub Hermesa z terminalem o pobranie repo. Jeśli masz już kopię, otwórz jej folder.
-2. **Daj mu materiały i zadanie.** Udostępnij nagrania w folderze projektu i wskaż ich ścieżkę. Powiedz, gdzie ma trafić film, ile ma trwać i czego potrzebujesz, np. polskich napisów.
-3. **Wybierz styl i obejrzyj podgląd.** Agent proponuje 2–3 kierunki, jeśli styl jest jeszcze otwarty. Po wyborze przygotowuje plan scen i wersję MP4. Uwagi możesz podać z czasem, np. „w 00:04 powiększ napis”.
+- **Kierunek przed kodem.** Zanim powstanie film, dostajesz 2–3 różne propozycje: otwarcie, rytm, typografię, dźwięk i miejsce każdego efektu. Wybierasz ty albo oddajesz wybór agentowi.
+- **Prawdziwy render, nie makieta.** Sceny HTML/GSAP renderuje lokalnie [HyperFrames](docs/HYPERFRAMES.md), a nagrania skleja FFmpeg. Wynik to plik MP4, który możesz obejrzeć.
+- **Trzy wersje do porównania.** Po renderze dostajesz galerię z trzema pełnymi filmami, gwiazdkami i komentarzami. Twoje oceny pomagają przy kolejnym filmie.
+- **Poprawki z dokładnym czasem.** Piszesz „w 00:04 powiększ napis”. Agent wiąże uwagę z konkretną wersją, zachowuje poprzedni eksport i sprawdza nowy render.
+- **Uczciwa kontrola jakości.** Render jest powiązany z sumą SHA źródeł. Agent nie zmyśla wyników, praw do mediów ani dostępności usług i nie uznaje udanego eksportu za twoją akceptację.
+- **Bez płatnej generacji domyślnie.** Rdzeń działa lokalnie, a Python nie potrzebuje pakietów pip. Generowanie przez zewnętrzne usługi i publikacja wymagają twojej wyraźnej zgody.
+
+## Jak to działa
+
+```mermaid
+flowchart LR
+    A["Ty: materiały + cel"] --> B["Agent AI<br/>Claude Code / Codex / Hermes"]
+    B --> C["Skill Creative Director<br/>brief, kierunki, anti-slop"]
+    C --> D["studio.py<br/>job, plan, trasy, kontrole"]
+    D --> E["Kompozycja<br/>HTML + GSAP, timeline"]
+    E --> F["Render lokalny<br/>HyperFrames / FFmpeg / Kinetic"]
+    F --> G["Galeria 3 wersji<br/>oceny i komentarze"]
+    G -- "uwagi z czasem" --> D
+    G --> H["Gotowy MP4 + źródła"]
+```
+
+Repozytorium składa się z trzech warstw:
+
+| Warstwa | Co robi | Gdzie jest |
+| --- | --- | --- |
+| **Skille (instrukcje dla agenta)** | Uczą agenta, jak prowadzić rozmowę, wybierać styl, unikać generycznego designu i sprawdzać wynik. Główny to [Creative Director](skills/creative-director/SKILL.md) z 15 modułami, które agent czyta tylko w potrzebnym zakresie. | `skills/`, `AGENTS.md`, `START_HERE.md` |
+| **Studio (CLI w Pythonie)** | `studio.py` zakłada produkcję, dobiera trasę i skille, przygotowuje plan scen, renderuje, sprawdza dowody i pakuje wynik. Każdy film ma osobny katalog `output/jobs/<id>/`. | `studio.py`, `scripts/`, `config/` |
+| **Silniki i materiały** | HyperFrames (HTML/GSAP → MP4), FFmpeg (montaż nagrań), opcjonalnie Kinetic Film i Hypermotion. Do tego szablony, 19 presetów ruchu, 126 efektów dźwiękowych, tła i fonty. | `templates/`, `examples/`, `assets/`, `SOUND EFFECTS/` |
+
+### Etapy jednego filmu
+
+| Etap | Co się dzieje | Co dostajesz |
+| --- | --- | --- |
+| 1. **Brief** | Agent sprawdza materiał, format i cel. Pyta tylko o brakujące decyzje i pamięta to, co już ustaliliście. | Brief w `output/jobs/<id>/` |
+| 2. **Kierunki** | 2–3 różne propozycje z konkretnym otwarciem, ruchem, typografią i dźwiękiem. Jedna z nich jest rekomendowana. | Opis kierunków, opcjonalnie styleframe’y SVG |
+| 3. **Scena próbna** | Jeden reprezentatywny fragment z próbką dźwięku, żeby ocenić styl przed budową całości. | Krótki podgląd |
+| 4. **Rough cut i kompozycja** | Najpierw historia i tempo, potem typografia, przejścia, napisy, muzyka i SFX. | `source/index.html`, timeline |
+| 5. **Render i przegląd** | Render lokalny, galeria trzech wersji, kontrola klatek, długości, audio i czarnych lub zamrożonych fragmentów. | MP4, galeria HTML, raport QA |
+| 6. **Poprawki i paczka** | Uwagi z czasem i miejscem w kadrze, nowy render, porównanie z poprzednią wersją, spakowanie wyniku. | Finalny MP4 + źródła + dowody |
+
+## Szybki start
+
+**Wymagania:** Python 3.11+, Node.js 22+ z npm, FFmpeg i ffprobe. CI testuje Linuksa i Windows.
+
+1. **Otwórz repo w agencie.** Poproś Claude Code, Codexa lub Hermesa o pobranie `https://github.com/aievolutionpl/social-motion-agent.git` albo otwórz istniejącą kopię.
+2. **Daj materiały i zadanie.** Wrzuć nagrania do folderu projektu (np. `media/`) i powiedz, gdzie trafi film, ile ma trwać i czego potrzebujesz.
+3. **Wybierz kierunek i oceń podgląd.** Agent pokaże propozycje, przygotuje podgląd MP4 i poprawi go według twoich uwag.
 
 **Pierwszy prompt do wklejenia**
 
 > Pobierz https://github.com/aievolutionpl/social-motion-agent.git, jeśli nie masz jeszcze kopii. Przeczytaj START_HERE.md i przygotuj narzędzia do lokalnego renderowania. Zmontuj 20-sekundową rolkę 9:16 z nagrań w folderze `media/`. Dodaj polskie napisy. Najpierw pokaż mi dwa pomysły na otwarcie filmu i poczekaj na mój wybór. Potem przygotuj podgląd MP4 i podaj ścieżkę do pliku.
 
-Jeśli chcesz tylko sprawdzić, czy wszystko działa, uruchom próbny render na dołączonych materiałach. Możesz też zlecić ten krok agentowi. Potrzebujesz Pythona 3.11+, Node.js 22+ z npm oraz FFmpeg i ffprobe.
+**Sprawdź, czy wszystko działa** (próbny render na dołączonych materiałach, bez płatnych usług):
 
 ```bash
 git clone https://github.com/aievolutionpl/social-motion-agent.git
@@ -30,29 +74,37 @@ cd social-motion-agent
 python -S scripts/quickstart.py --browser --smoke
 ```
 
-**Jak działa skill?** [Creative Director](skills/creative-director/SKILL.md) to instrukcja, z której agent korzysta, żeby dobrać narzędzia i poprowadzić pracę. Możesz zacząć z otwartej kopii repo. [Instalacja skilla w profilu agenta](#zainstaluj-przenośny-skill) przydaje się, gdy chcesz wywoływać go także z innych projektów.
-
-**Brief → wybór stylu → plan scen → podgląd MP4 → twoje uwagi → gotowy film.**
+`quickstart` sprawdza zależności, instaluje przypięte pakiety Node i robi krótki render testowy. Brakujące narzędzia systemowe zgłasza wprost. Pierwszy render może pobrać Chromium.
 
 [![Animowane demo procesu montażu](docs/images/editorial-loop.gif)](docs/media/editorial-loop.mp4)
 
-[Obejrzyj demo · 8 s · bez dźwięku](docs/media/editorial-loop.mp4) · [Jak odtworzyć demo](examples/editorial-loop/README.md) · [Strona projektu](https://social-motion-agent-aiep.pages.dev/)
+*Syntetyczne demo procesu, 8 s bez dźwięku · [jak je odtworzyć](examples/editorial-loop/README.md) · [strona projektu](https://social-motion-agent-aiep.pages.dev/)*
 
-## Jak pracuje z tobą agent
+## Co możesz zrobić
 
-1. **Poznaje materiał i cel.** Sprawdza dostępne ujęcia, format i kontekst. Pyta tylko o brakujące informacje; przy kolejnej poprawce pamięta ustalony kierunek.
-2. **Pokazuje różne pomysły.** Na przykład montaż oparty na prawdziwych ujęciach, editorial collage albo teaser z kinetyczną typografią. Opisuje otwarcie, ruch, dźwięk, potrzebne assety i kompromisy. Rekomenduje jedną opcję, ale możesz wybrać inną lub oddać mu wybór.
-3. **Sprawdza kierunek na jednej scenie.** Reprezentatywny fragment pozwala ocenić design, czytelność, przejście i próbkę dźwięku przed rozbudową całości.
-4. **Buduje film.** Najpierw historia i rough cut, potem typografia, motion, przejścia, napisy oraz miks dostępnych nagrań, muzyki i efektów. Styl wynika z tematu i marki.
-5. **Pokazuje podgląd i proponuje poprawki.** Możesz napisać „zostaw kolory, skróć otwarcie, w 00:04 pokaż produkt”. Agent wiąże uwagi z konkretną wersją, zachowuje poprzedni eksport i sprawdza nowy render.
+| Zadanie | Przykładowy wynik | Trasa |
+| --- | --- | --- |
+| Zmontować własne ujęcia | Rolka lub Short z cięciami, napisami, muzyką i efektami dźwiękowymi | `video` |
+| Zrobić teaser produktu | Motion graphics z dużą animowaną typografią i ruchem w rytm muzyki | `video`, `kinetic-launch` |
+| Przygotować explainer | Animacja tłumacząca mechanizm: izometria, flat vector, mapy, wykresy | `video` + [Director Suite](docs/DIRECTOR_SUITE.md) |
+| Nagrać demo aplikacji | Plan nagrania ekranu, podpisy i animowane wskazówki w interfejsie | `video` + Director Suite |
+| Rolka z prezenterem | Napisy zsynchronizowane z mową, hasła także za sylwetką | `kinetic-walk-talk` |
+| Animować stronę lub UI | Działająca animacja w twoim projekcie webowym albo pokaz produktu w MP4 | `website`, `ui-motion` |
+| Film „na czasie” | Styl z pakietu trendów 2026: karaoke captions, glitch, liquid glass, retro film | `video` + [Trendy 2026](skills/creative-director/references/trends-2026.md) |
 
-W demo produktu ruch pokazuje **akcję i jej rezultat**. W explainerze obraz pomaga zrozumieć mechanizm. W rolce z nagrań montaż daje pierwszeństwo dobrym ujęciom i zrozumiałej mowie. Efekty mają wzmacniać historię.
+### Przykładowe zlecenia
 
-**Przykładowe zlecenie**
+> **Rolka z nagrań:** Z tych nagrań przygotuj 20-sekundową rolkę 9:16. Zaproponuj trzy różne kierunki i opisz pierwsze ujęcie, tempo, typografię i dźwięk. Zarekomenduj jeden. Po moim wyborze pokaż scenę próbną, potem rough cut.
 
-> Z tych nagrań przygotuj 20-sekundową rolkę 9:16. Zaproponuj trzy różne kierunki, opisz pierwsze ujęcie, tempo, typografię i dźwięk. Zarekomenduj jeden. Po moim wyborze pokaż krótką scenę próbną, potem rough cut. Zachowuj wersje i po każdym podglądzie proponuj konkretne poprawki.
+> **Teaser produktu:** Zrób 15-sekundowy teaser 16:9 premiery aplikacji z dużą kinetyczną typografią. Hasło: „Mniej klikania, więcej zrobionego”. Pokaż beat sheet, zanim zaczniesz renderować.
 
-Agent może przygotować pakiet rozmowy również przez CLI:
+> **Explainer:** Wyjaśnij w 45 sekund, jak działa domowy magazyn energii. Styl izometryczny, polski lektor z mojego nagrania `voice.wav`, napisy zsynchronizowane ze słowami.
+
+> **Trend:** Przytnij ten podcast do trzech 30-sekundowych klipów 9:16 w stylu split-stack z napisami karaoke. Hook w pierwszych 2 sekundach.
+
+> **Strona:** Dodaj do mojego landing page’a animację sekcji hero, która pokazuje akcję i jej rezultat. Zachowaj mój stack i kolory marki.
+
+Agent może przygotować pakiet decyzji do rozmowy jeszcze przed montażem:
 
 ```bash
 python -S studio.py directions session --for "rolka o nowej kolekcji" --mode footage
@@ -60,303 +112,257 @@ python -S studio.py directions session --for "demo aplikacji" --mode product
 python -S studio.py directions session --for "jak działa magazyn energii" --mode explainer
 ```
 
-Komenda zwraca propozycje i strukturę pracy; agent dopasowuje je po obejrzeniu materiałów. Nie analizuje automatycznie nagrań ani nie zatwierdza decyzji za ciebie. [Workflow montażysty](skills/creative-director/references/editor-session.md) · [Analiza inspiracji i zakres rozbudowy](docs/EDITOR_UPGRADE_RESEARCH.md).
+Komenda zwraca propozycje i strukturę pracy. Nagrań nie analizuje sama: agent dopasowuje propozycje po obejrzeniu materiału i nie zatwierdza decyzji za ciebie. [Workflow montażysty](skills/creative-director/references/editor-session.md).
 
-**Dźwięk i materiały:** agent planuje warstwy głosu, muzyki, atmosfery i SFX, korzysta z dostępnych plików oraz sprawdza końcowy miks, jeśli ma narzędzia do odsłuchu. Brakujący asset, lektor lub licencja pozostają jawnie oznaczone. Generowanie przez zewnętrzne usługi wymaga dostępnego narzędzia i odpowiedniej autoryzacji. Nie każda sesja ma dostęp do tych samych providerów.
+## Style, efekty i trendy
 
-## Trzy filmy do oceny
+### 19 presetów ruchu w laboratorium
 
-Po renderze agent pokazuje jedną galerię HTML z trzema pełnymi wersjami i dźwiękiem. Możesz kliknąć gwiazdki, wpisać komentarz albo powiedzieć agentowi, co zachować. Zapisane preferencje pomagają przy następnym filmie. Z surowego nagrania można wcześniej porównać trzy krótkie otwarcia wybrane na podstawie wypowiedzi. [Galeria, wybór ujęć i polecenia](docs/FILM_REVIEW.md).
+Każdy preset to działająca, przewijalna animacja Canvas. Ta sama chwila `t` zawsze daje tę samą klatkę, co sprawdza test przeglądarkowy. Presety są wzorcem rytmu i struktury; agent przenosi wybrany efekt do kompozycji HyperFrames z kolorami i materiałami twojej marki.
 
-## Narzędzia lokalnego montażysty
+![Pakiet trendów 2026: Liquid Glass, Retro Film, Grunge Street, Audio-Reactive, Split-Stack z napisami karaoke, Glitch Cut](docs/images/trend-pack-2026.webp)
 
-Nowe `studio.py editor` łączy sześć etapów pracy:
+*Pakiet trendów 2026: klatki z laboratorium (syntetyczne demo, nie produkcja klienta).*
+
+| Rodzina | Presety | Zastosowanie |
+|---|---|---|
+| **Trendy 2026** | Liquid Glass, Retro Film, Grunge Street, Audio-Reactive, Split-Stack Captions, Glitch Cut | Reels, TikTok, Shorts: pionowy hook, napisy karaoke, beat-sync, przejścia glitch, szkło, klimat taśmy filmowej |
+| Druk i materia | Riso Print, Décollage Time-Layers, Vintage Sketch | Papier, warstwy, ilustracje i charakter druku |
+| Rytm i kolor | Optical Moiré, Grainy Gradient, Poster Color-Block | Opener, abstrakcyjny ruch, mocne akcenty |
+| Fotografia i collage | Flat Pop, Cartoon Collage | Wycinanki, produkt, lekki storytelling |
+| Wyjaśnianie | Visual Journalism, White Catalog, Continuous Action | Czytelne mechanizmy, porównania, sekwencje przyczynowe |
+| Kontrast i światło | Brutalist Mono, Luxury Dark | Typografia, zdecydowane cięcia, subtelne światło |
+
+```bash
+python3 -m http.server 8000
+# otwórz http://localhost:8000/examples/motion-styles/?style=glitch-cut
+python -S studio.py motion presets split-stack-captions
+```
+
+Przewodnik [Trendy 2026](skills/creative-director/references/trends-2026.md) mówi, który trend pasuje do jakiego tematu, czego unikać i jak przygotować film pod każdą platformę. Najważniejsze zasady: zaczynasz od pionu 9:16, hook mieści się w pierwszych 1–2 s, napisy są częścią designu, a coś widocznie zmienia się co 1,5–3 s.
+
+### Pozostałe biblioteki
+
+| Biblioteka | Ile | Do czego | Komenda |
+| --- | ---: | --- | --- |
+| **Atlas stylów** | 14 | Receptury art direction: kinetic typography, product UI, explainer, cinematic 3D, hand-drawn, collage, pixel, cartoon, low-poly, generative, retro, photoreal, isometric line-art, flat vector | `studio.py styles list` |
+| **Menu kierunków** | 10 stylów, 19 openerów, 6 explainerów | Szkielet style briefu i porównanie, czy nowy film nie powtarza struktury poprzedniego | `studio.py directions brief --for "..."` |
+| **Prompty HyperFrames** | 30 | Przepisy efektów: 14 scen 3D, 7 tusz i papier, 3 dane, 6 UI i typografia | `studio.py prompts list` |
+| **ShotCraft Motion Pack** | 10 receptur + 5 podglądów | Ujęcia produktowe: karuzela 3D, karty, suwak przed/po, demo aplikacji | `studio.py shotcraft list` |
+| **Katalog efektów ruchu** | 637 efektów, 11 receptur | Zewnętrzny katalog do doboru efektów, część z klipem i szablonem | `studio.py motion find "zoom"` |
+| **Efekty dźwiękowe** | 126 | Whoosh, riser, impact, kliknięcia, glitch; głośność SFX ograniczona do 0.5 | `studio.py sfx find whoosh` |
+
+Prompty i receptury to przepisy do zbudowania i sprawdzenia, **nie gotowe animacje**. [Galeria ShotCraft](examples/shotcraft-motion/README.md) · [Baza promptów](references/hyperframes-prompts.md) · [Motion, nie slajdy](skills/creative-director/references/motion-not-slides.md)
+
+## Silniki renderowania
+
+| Silnik | Co renderuje | Kiedy | Wymaga |
+| --- | --- | --- | --- |
+| **HyperFrames** (domyślny) | Kompozycje HTML/GSAP z pauzowaną osią czasu → MP4 | Motion graphics, napisy, explainer, rolki | Node 22+, Chromium (pobierany przy pierwszym renderze) |
+| **FFmpeg** | Montaż nagrań z timeline’u, miks audio, kontrola eksportu | Rolki z własnych ujęć | FFmpeg + ffprobe |
+| **Kinetic Film** (opcjonalny) | Sceny na beat gridzie, kamera CSS 3D, motion blur, 16:9 | Teasery i premiery z dużą typografią | Osobny pakiet od autora, `kinetic setup` · [instrukcja](docs/KINETIC_FILM.md) |
+| **Hypermotion** (opcjonalny) | Natywne projekty `.hype` | Gdy wprost chcesz pracować w Hypermotion | Aplikacja desktop/CLI i krótki render testowy · [instrukcja](docs/HYPERMOTION.md) |
+
+Agent nigdy nie podmienia po cichu silnika, o który prosisz. Generowanie ujęć AI, lektora czy masek alfa zależy od narzędzi dostępnych w twojej sesji. [Providerzy](docs/PROVIDERS.md)
+
+## Narzędzia montażysty i recenzji
+
+**Trzy filmy do oceny.** Po renderze agent otwiera jedną galerię HTML z trzema pełnymi wersjami i dźwiękiem. Klikasz gwiazdki, wpisujesz komentarz albo mówisz, co zachować. Z surowego nagrania można też wcześniej porównać trzy krótkie otwarcia wybrane na podstawie wypowiedzi. [Galeria i wybór ujęć](docs/FILM_REVIEW.md)
+
+**`studio.py editor`** łączy sześć etapów pracy montażysty:
 
 | Funkcja | Co otrzymujesz |
 |---|---|
 | `inventory` | Metadane, miniatury, wykryte granice scen i fragmenty ciszy |
 | `directions` | Trzy porównywalne styleframe’y SVG w proporcjach filmu |
-| `preferences` | Preferencje tego projektu z historią i źródłem decyzji |
+| `preferences` | Preferencje projektu z historią i źródłem decyzji |
 | `plan` | Edytowalny timeline, kontrolę zakresów klipów i kopię poprzedniej wersji |
 | `review` | Dwie wersje filmu, komentarze z czasem i miejscem w kadrze, eksport JSON |
-| `qa` | Kontrolę dekodowania, formatu, czasu, obecności audio oraz podejrzanych czarnych i zamrożonych fragmentów |
+| `qa` | Kontrolę dekodowania, formatu, czasu, obecności audio oraz czarnych i zamrożonych fragmentów |
 
-[Instrukcja i przykłady](docs/EDITOR_WORKSPACE.md). Miniatury i styleframe’y pomagają podjąć decyzję; agent nadal ogląda materiał, dopasowuje projekt i zbiera feedback. Komentarze z podglądu importuje przez `feedback-import`. Automatyczny raport nie zastępuje oceny designu ani odsłuchu.
-
-## Co możesz zrobić
-
-| Zadanie | Przykładowy wynik |
-| --- | --- |
-| Zmontować własne ujęcia | Rolka lub Short z cięciami, napisami, muzyką i efektami dźwiękowymi |
-| Zrobić teaser produktu | Motion graphics z dużą animowaną typografią, przejściami i ruchem zsynchronizowanym z muzyką |
-| Przygotować tutorial lub demo aplikacji | Plan nagrania ekranu, podpisy i animowane wskazówki prowadzące widza po interfejsie |
-| Zrobić rolkę z prezenterem | Napisy zsynchronizowane z mową, animowane hasła i tekst za sylwetką przy dostępnej masce alfa |
-| Animować interfejs lub stronę | Działająca animacja w projekcie webowym albo pokaz produktu w MP4 |
-
-HyperFrames renderuje lokalne kompozycje HTML/GSAP. Natywne projekty `.hype` wymagają osobnej instalacji Hypermotion. Generowanie ujęć AI, lektora lub masek zależy od dostępnych narzędzi i materiałów. Do synchronizacji napisów słowo po słowie potrzebujesz rzeczywistych znaczników czasu. [Instrukcja produkcji](docs/PRODUCTION.md) · [Providerzy](docs/PROVIDERS.md).
-
-## Ile jest skilli i efektów
-
-| Co liczysz | Ile | Co zawiera |
-| --- | ---: | --- |
-| Lokalne skille i punkty wejścia | **12** | 14 plików `SKILL.md`, w tym dwa dodatkowe odsyłacze do Creative Director i Kinetic Walk & Talk |
-| Przypięte repozytoria rozszerzeń | **38** | Zewnętrzne paczki ze skillami, recepturami, szablonami i przykładami |
-| Katalog efektów ruchu | **637 efektów i 11 receptur** | Zewnętrzny katalog do doboru efektów. Niektóre wpisy mają przykładowy klip i szablon HTML |
-| Efekty dźwiękowe w repo | **126** | Pliki WAV i MP3. Przed wykorzystaniem sprawdź [status praw do mediów](docs/MEDIA_RIGHTS.md) |
-| Lokalne presety i atlas stylów | **19 presetów Canvas (w tym pakiet trendów 2026) i 14 stylów atlasu** | Presety pokazują ruch w przeglądarce, a atlas pomaga wybrać kierunek filmu |
-
-Aby pobrać sam katalog efektów i znaleźć przykłady, uruchom z katalogu głównego repo:
-
-```bash
-git submodule update --init tools/repos/awesome-ai-motion
-python -S studio.py motion find "zoom" --limit 5
-python -S studio.py motion presets
-python -S studio.py styles list
-```
-
-[Indeks skilli i rozszerzeń](skills/INDEX.md) · [Przegląd biblioteki](docs/LIBRARY.md)
-
-## Ścieżki produkcji
-
-| Zadanie | Proces | Wynik |
-| --- | --- | --- |
-| **Film**: Reels, Shorts, premiera, explainer, tutorial | Brief → kierunek → storyboard → kompozycja → render → recenzja | MP4, źródła, materiały i dowody kontroli |
-| **Kinetic Walk & Talk**: pionowa rolka z prezenterem | Ujęcia → czasy słów → podpisy i hasła → sylwetka alpha → miks → render i recenzja | MP4 9:16, edytowalny HTML i plan produkcyjny |
-| **Kinetic launch**: teaser i premiera z dużą typografią | Brief → beat sheet → spec.js → motion blur → kontrola ruchu i recenzja | MP4 16:9, edytowalna kompozycja, audio i dowody renderu |
-| **Strona**: landing page, produkt, poprawa istniejącego projektu | Oferta → układ → typografia i obrazy → implementacja → przegląd w przeglądarce | Działający projekt w jego obecnym stacku |
-| **UI motion**: pokaz produktu, animowana makieta, sekcja strony | Zgodność statyczna → akcja i rezultat → ruch → kontrola formatu | Animacja na stronie albo film zgodnie z briefem |
-
-`creative-director` ma **14 modułów referencyjnych**: brief i kierunek, reżyserię wideo, **motion, nie slajdy**, style explainerów, web design, animację UI, receptury wizualne, **anti-slop**, **humanizer PL/EN**, dobór narzędzi, recenzję oraz źródła. Agent czyta tylko potrzebne moduły.
-
-- **Kierunek przed kodem:** dwie lub trzy propozycje pokazują konkretny obraz, typografię, rytm i miejsce użycia; w razie potrzeby styleboard lub reprezentatywną scenę.
-- **Pytania bez powtarzania:** znane odpowiedzi trafiają do briefu; pytania dotyczą brakujących decyzji. Drobna poprawka nie zaczyna produkcji od nowa.
-- **Ruch z sensem:** akcja → zmiana stanu → czytelny rezultat. Osobne zasady dla strony i filmu.
-- **Ludzki język:** konkrety, prawdziwe dowody i zachowany głos marki.
-- **Retencja:** hook, dowód, payoff i warianty do porównania. Skill nie obiecuje wiralowości ani nie fabrykuje wyników.
-
-## Sprawdzone źródła, przypięte wersje
-
-Do explainerów dostępne są też dwa niezależne kierunki: **`isometric-line-art`** — izometryczny rysunek techniczny, montaż, przekroje i przepływy; **`flat-vector`** — ilustracje 2D, morfowanie kształtów i płynne zmiany stanu. Atlas ma teraz 14 stylów (12 źródłowych + 2 lokalne). Użyj `python -S studio.py styles recipe <slug>` i przeczytaj [zasady explainerów](skills/creative-director/references/explainer-styles.md). Dobieraj temat, format i audio w briefie filmu.
-
-| Źródło | Wkład |
-| --- | --- |
-| [Elaya AI Design Skills](https://github.com/elayadesign/ai-design-skills) | Strategia landing page, zgodność statycznego UI i znaczący motion |
-| [Taste Skill v2](https://github.com/Leonxlnx/taste-skill) | Art direction, typografia, kompozycja i ocena screenshotów |
-| [Hypermotion](https://github.com/psiddharthdesign/hypermotion) | Profil marki, reżyseria explainera, edytowalne sceny `.hype` |
-| [Scenario Kinetic Film](https://www.scenario.com/explorations/kinetic-film/) | Osobny, weryfikowany pakiet silnika: sceny na beat gridzie, kamera CSS 3D i motion blur; trasa `kinetic-launch` |
-| [Unslop](https://github.com/heydamir/unslop) | 4-etapowy audyt redline (`Spacing`, `Color & icons`, `Type & copy`, `Details`), tinted neutral ramps, efekty Canvas i sceny Before→After (`unslop-story`) |
-| [Opus 5.5 Video Styles](https://github.com/HiAPIAI/awesome-opus-5-5-video-styles) + [Opus 5.5 Videos](https://github.com/yihui-dev/awesome-opus5-5-videos) | 12 kanonicznych stylów wideo, 1128 promptów referencyjnych, fizyka sprężyn (`stepSpring`, `liquidSpan`) i kontrakt podagenta `<inputs>/<direction>/<structure>/<build>/<gotchas>` |
-| Dotychczasowa biblioteka motion | Kinetic type, audio, mapy, wykresy, 3D, tutoriale i montaż |
-
-Wersje i licencje: [sources.lock.json](sources.lock.json). Oryginalne licencje zostają zachowane. Brief, istniejąca marka i dostępność mają pierwszeństwo przed stylistycznymi domyślnościami upstream — bez obowiązkowych zakazów kolorów i liczby animacji.
-
-## ShotCraft Motion Pack: nowe ujęcia i interaktywne demo
-
-Nowy moduł **[ShotCraft Motion Pack](skills/shotcraft-motion/SKILL.md)** dodaje **10 wybranych receptur ujęć** inspirowanych biblioteką [Video ShotCraft](https://github.com/Vincentwei1021/video-shotcraft) oraz **5 autorskich podglądów Canvas**. Katalog obejmuje karuzelę 3D, przelatujące karty, kinetyczne słowa, animacje etapów, suwak przed/po, demonstracje aplikacji, wykresy i wiele więcej.
-
-Podglądy są działającymi demonstracjami animacji (przewijanie czasu, odtwarzanie, niezależny wybór efektu); pozostałe receptury są źródłami do adaptacji. **To nie jest pięć automatycznie renderowalnych presetów MP4.** Właściwa produkcja odbywa się w istniejącym silniku po dostosowaniu ujęć i kontroli jakości.
-
-```bash
-# Lista efektów i czterech struktur filmów
-python -S studio.py shotcraft list
-# Parametry i oryginalny przepis
-python -S studio.py shotcraft show carousel-3d
-# 15 sekund pionowego spotu, plan klatka po klatce
-python -S studio.py shotcraft plan product-reel --duration 15 --fps 30 --brand "Twoja marka" --cta "Sprawdź ofertę"
-# Kontrola spójności katalogu
-python -S studio.py shotcraft validate
-# Galeria: uruchom w katalogu repo
-python3 -m http.server 8000
-# Otwórz: http://localhost:8000/examples/shotcraft-motion/
-```
-
-**[Galeria i instrukcja](examples/shotcraft-motion/README.md)** (w tym osobny przykład 15-sekundowej kompozycji GSAP/HyperFrames) · **[Receptury, zastosowania i scenariusze](docs/SHOTCRAFT_MOTION_PACK.md)** · **[Kod przeglądarkowego demo](examples/shotcraft-motion/index.html)**
-
-## Jakie style animacji są wbudowane?
-
-**19 działających presetów Canvas** możesz obejrzeć i przewijać w lokalnym laboratorium. To demonstracje ruchu i punkty wyjścia do scen; agent dopasowuje je do filmu i kontraktu renderowania HyperFrames.
-
-![Pakiet trendów 2026: Liquid Glass, Retro Film, Grunge Street, Audio-Reactive, Split-Stack z napisami karaoke, Glitch Cut](docs/images/trend-pack-2026.webp)
-
-*Pakiet trendów 2026 — klatki z laboratorium Canvas (syntetyczne demo, nie produkcja klienta). Kiedy którego użyć: [trends-2026.md](skills/creative-director/references/trends-2026.md).*
-
-| Rodzina | Wbudowane presety | Zastosowanie |
-|---|---|---|
-| Druk i materia | Riso Print, Décollage Time-Layers, Vintage Sketch Engraving | Papier, warstwy, ilustracje i charakter druku |
-| Rytm i kolor | Optical Moiré, Grainy Gradient, Poster Color-Block | Opener, abstrakcyjny ruch, mocne akcenty |
-| Fotografia i collage | Flat Pop, Cartoon Collage | Wycinanki, produkt, lekki storytelling |
-| Wyjaśnianie | Visual Journalism, White Catalog, Continuous Action | Czytelne mechanizmy, porównania, sekwencje przyczynowe |
-| Kontrast i światło | Brutalist Mono, Luxury Dark | Typografia, zdecydowane cięcia, subtelne światło |
-| Trendy 2026 | Liquid Glass, Retro Film, Grunge Street, Audio-Reactive, Split-Stack Captions, Glitch Cut | Reels/TikTok/Shorts: pionowy hook, napisy karaoke, beat-sync, przejścia glitch, szkło, klimat taśmy filmowej |
-
-**14 receptur art direction** w atlasie: kinetic typography, product UI, explainer, cinematic 3D, hand-drawn, collage, pixel, cartoon, low-poly, generative, retro, photoreal, isometric line-art i flat vector. Receptura opisuje kierunek; nie oznacza zainstalowanego silnika 3D ani dostępnego generatora wideo.
-
-Dodatkowo menu koncepcji zawiera **19 otwarć/promosów i 6 trybów explainerów**. Dobór wynika z celu filmu i twojego feedbacku — nie trzeba mieszać wszystkich efektów w jednej produkcji.
-
-```bash
-python -S studio.py motion presets
-python -S studio.py styles list
-python -S studio.py directions list
-```
-
-Lokalny eksport HTML/GSAP prowadzi **HyperFrames**. Agent buduje deterministyczne sceny, sprawdza rzeczywiste klatki i eksport MP4. Przykłady Canvas oraz receptury wymagają dopasowania przed użyciem w produkcji.
-
-## 30 promptów efektów dla HyperFrames
-
-Baza lokalnych przepisów obejmuje **14 scen 3D**, **7 efektów tuszu i papieru**, **3 animacje danych** oraz **6 efektów UI i typografii**. Między innymi: makieta miasta, globus połączeń, hologram, rozłożony produkt, gazeta, flipbook, rysunek techniczny, tablica odlotów, suwak przed/po i słowo z pyłu.
-
-```bash
-python -S studio.py prompts list
-python -S studio.py prompts list --category paper
-python -S studio.py prompts find "globus"
-python -S studio.py prompts show hf-02
-```
-
-[Pełna baza promptów](references/hyperframes-prompts.md). `show` zwraca wspólny kontrakt HyperFrames i szczegóły efektu: timing, wymagane dane i kontrolę jakości. To przepisy do zbudowania i sprawdzenia, **nie 30 gotowych animacji**. Sceny 3D wymagają lokalnego Three.js; parametry filmu i wybór stylu pozostają pod kontrolą użytkownika.
-
-## Instrukcja dla agenta, który otwiera repo
-
-Zacznij od [START_HERE.md](START_HERE.md) i [AGENTS.md](AGENTS.md), następnie przeczytaj [Creative Director](skills/creative-director/SKILL.md). Praktyczna mapa poleceń i granic możliwości: [AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md).
-
-1. Sprawdź aktualne pliki, stan joba, materiały i istniejące ustalenia.
-2. Przy nowym filmie pokaż różne kierunki; przy poprawce zachowaj wybrany styl. Uwzględnij jawne „wybierz za mnie”.
-3. Sprawdź lokalne narzędzia, przygotuj tylko potrzebne zależności i pracuj w `output/jobs/<id>/`.
-4. Zbuduj scenę próbną, następnie rough cut i pełną kompozycję z dostępnym dźwiękiem.
-5. Renderuj, oglądaj, sprawdzaj i zbieraj feedback przypisany do konkretnej wersji. Nie utożsamiaj udanego eksportu z akceptacją użytkownika.
-
-## Przygotuj potrzebne skille
-
-Do pobrania źródeł wystarczą Python 3.11+ i Git. Nie uruchamia to kodu upstream ani płatnych usług.
-
-```bash
-git clone https://github.com/aievolutionpl/social-motion-agent.git
-cd social-motion-agent
-python -S studio.py skills plan --mode video
-python -S studio.py skills setup --mode video
-python -S studio.py skills check --mode video
-```
-
-Tryby: `video`, `website`, `ui-motion`. Film przygotowuje Hypermotion i Elaya; strona — Elaya i Taste; UI motion — wszystkie trzy źródła. `check` działa offline i sprawdza źródła, **nie potwierdza działania rendererów ani kont**.
-
-Cała biblioteka obejmuje **38 przypiętych repozytoriów**. Użyj `studio.py find`, `studio.py route`, `studio.py styles`, `studio.py unslop-story` i `studio.py motion`, aby dobrać specjalistę lub styl wideo. Pełne pobranie jest opcjonalne:
-
-```bash
-python -S scripts/bootstrap_library.py
-python -S scripts/library_check.py
-```
-
-[Indeks skilli](skills/INDEX.md) · [Biblioteka](docs/LIBRARY.md) · [Wersje źródeł](docs/SOURCE_VERSIONS.md)
-
-## Zainstaluj przenośny skill
-
-Instalator kopiuje cały skill wraz z referencjami. Domyślnie pokazuje plan, zachowuje istniejące instalacje i nie łączy kont.
-
-```bash
-python -S scripts/install_skill.py --agent codex
-python -S scripts/install_skill.py --agent codex --execute
-
-# Wybierz środowisko, którego używasz
-python -S scripts/install_skill.py --agent claude --execute
-python -S scripts/install_skill.py --agent hermes --execute
-```
-
-Własny katalog skilli: `--dest`. Do filmów zainstalowany skill prowadzi do roboczej kopii Social Motion Agent; strony mogą korzystać z jego wskazówek bez renderera wideo. [Ścieżki profili i kompatybilność](docs/AGENT_SETUP.md).
-
-## Wyrenderuj pierwszy film
-
-Wymagania: **Python 3.11+, Node.js 22+, FFmpeg i ffprobe**. Pythonowy rdzeń nie wymaga pakietów pip.
-
-```bash
-python -S studio.py setup
-python -S studio.py demo --format 9:16 --render
-
-# Kinetic Film: najpierw oficjalny pakiet silnika i opcjonalne zależności
-python -S studio.py kinetic setup --source /path/to/scenario-kinetic-film
-python -m pip install -r requirements-kinetic.txt
-python -S studio.py kinetic doctor
-python -S studio.py kinetic demo --render --res 720 --samples 2
-```
-
-`setup` instaluje przypięte zależności przez `npm ci --ignore-scripts`. Pierwszy render może pobrać Chromium. Przykłady korzystają z dołączonych materiałów, bez płatnej generacji.
-
-Kinetic Film jest opcjonalnym silnikiem pobieranym osobno od autora. `kinetic setup` sprawdza sumy plików i tworzy lokalny cache, a `render-kinetic` zachowuje karty produkcji, kontrolę dynamiki i dowody zgodności źródeł z MP4. Bieżące kompozycje Kinetic są poziome 16:9; pion wymaga osobnego układu. [Pełny workflow](docs/KINETIC_FILM.md).
-
-**HyperFrames** renderuje lokalne HTML/GSAP. **Hypermotion** jest osobną aplikacją z projektami `.hype`, CLI i MCP. Agent pobiera jego skille, a przed natywnym eksportem sprawdza runtime i krótki render. Nie zamienia po cichu silnika wskazanego przez użytkownika. [Hypermotion — konfiguracja](docs/HYPERMOTION.md).
-
-![Grafika koncepcyjna — oś montażu i pomarańczowa wstęga](docs/images/social-motion-agent-studio.jpg)
-
-![Rzeczywisty fragment demonstracyjnego renderu](docs/images/demo.gif)
-
-[Kinetic Film 30 s ze źródłami](examples/kinetic-launch/README.md) · [Showcase 36 s](examples/showcase/README.md) · [HyperFrames](docs/HYPERFRAMES.md)
+[Instrukcja edytora](docs/EDITOR_WORKSPACE.md). Automatyczny raport nie zastępuje oglądania i odsłuchu.
 
 <details>
-<summary><strong>Katalog możliwości i ścieżek produkcji</strong></summary>
+<summary><strong>Zaawansowane ścieżki: Director Suite, Kinetic Walk & Talk, Kinetic launch</strong></summary>
 
-## Nowe style motion
+### Director Suite
 
-**Kinetic Walk & Talk** dodaje rolki z chodzącym prezenterem, małymi podpisami i dużymi
-animowanymi hasłami, także za sylwetką. Trasa `kinetic-walk-talk` obejmuje plan nagrania,
-prompty do czystych ujęć AI, kompozycję warstw i plan dźwięku. Lokalne `walk-talk prepare`
-i `walk-talk compose` tworzą edytowalne źródła HyperFrames z dostarczonych mediów;
-generowanie ujęć i segmentacja korzystają z osobno dostępnych narzędzi.
-[Skill](skills/kinetic-walk-talk/SKILL.md) · [Instrukcja i przykład JSON](docs/KINETIC_WALK_TALK.md).
+Wzorce z [Explainroo](https://github.com/vincentsch/explainroo), [Argo](https://github.com/shreyaskarnik/argo) i [Huashu Motion](https://github.com/alchaincyf/huashu-motion), zaadaptowane bez kopiowania ich silników:
 
-**Motion, nie slajdy** — 19 deterministycznych stylów Canvas z `seek(t)` w laboratorium [examples/motion-styles](examples/motion-styles/README.md): Riso Print, Décollage, Optical Moiré oraz 10 nowych kierunków: **Grainy Gradient**, **Poster Color-Block**, **Flat Pop z wycinkami zdjęć**, **Visual Journalism**, **Vintage Sketch**, **Cartoon Collage**, **White Catalog**, **Brutalist Mono**, **Luxury Dark** i **Continuous Action**, a także **pakiet trendów 2026**: **Liquid Glass**, **Retro Film**, **Grunge Street**, **Audio-Reactive**, **Split-Stack z napisami karaoke** i **Glitch Cut** — opis, zastosowania i pułapki w [trends-2026.md](skills/creative-director/references/trends-2026.md). Do tego:
-
-- `python -S studio.py directions brief --for "aplikacja AI dla studentów"` — szkielet style briefu, 3 kandydackie koncepty z menu 19 konceptów openerów i 3 kierunki stylu z 10;
-- `python -S studio.py directions compare "FP1" "FP2"` — czy nowy film różni się strukturą od poprzedniego (odcisk: koncept · sceny · obiekty · otwarcie · zakończenie);
-- `python -S studio.py motion lint scena.html` — mechaniczny test „to film, nie prezentacja” i kontraktu renderu (losowość, zegar, `window.seek`, sekcje przełączane opacity, kicker+tytuł+body, autoplay wideo, przejścia CSS);
-- moduł [Motion, not slides](skills/creative-director/references/motion-not-slides.md) oraz helpery kamery ujęć, żywego ziarna i asymetrycznego rytmu w `templates/motion-helpers.js`.
-
-Idee zaadaptowane z [bangtutorial/bang-motion](https://github.com/bangtutorial/bang-motion) (MIT), tekst i kod napisane od nowa. Presety to przykłady, nie gotowe kompozycje HyperFrames.
-
-## Director Suite: 3 nowe ścieżki produkcji
-
-Z [Explainroo](https://github.com/vincentsch/explainroo), [Argo](https://github.com/shreyaskarnik/argo) i [Huashu Motion](https://github.com/alchaincyf/huashu-motion) zaadaptowaliśmy praktyczne wzorce, bez kopiowania obcych silników do repo:
-
-- **Explainer:** szkic Explainroo, lokalne napisy SRT i zdarzenia zsynchronizowane z **rzeczywistymi** czasami słów z alignera. Polski lektor wymaga nagrania lub zewnętrznego TTS.
-- **Product demo:** szkic Playwright + Argo (manifest scen, markery narracji, overlay), do uzupełnienia prawdziwymi akcjami i uruchomienia w środowisku testowym.
-- **Motion launch:** beat sheet, kontrola rytmu scen i komentarze do konkretnej sekundy oraz współrzędnych kadru. Handoff do Huashu Motion nie udaje gotowego projektu `om`.
+- **Explainer:** szkic sceny, lokalne napisy SRT i zdarzenia zsynchronizowane z **rzeczywistymi** czasami słów z alignera.
+- **Product demo:** szkic Playwright + Argo (manifest scen, markery narracji, overlay) do uzupełnienia prawdziwymi akcjami.
+- **Motion launch:** beat sheet, kontrola rytmu scen i komentarze do konkretnej sekundy i miejsca w kadrze.
 
 ```bash
-# Po utworzeniu joba i zapisaniu jego storyboard.json
 python -S studio.py director plan output/jobs/ID --profile launch
 python -S studio.py director qa output/jobs/ID --profile launch
-python -S studio.py director handoff output/jobs/ID --profile demo
 python -S studio.py director captions output/jobs/ID --alignment source/alignment.json
 python -S studio.py director feedback output/jobs/ID --at 4.2 --x 0.6 --y 0.3 --comment "Powiększ CTA"
 ```
 
-Komendy przygotowują edytowalne źródła i kontrolę planu, **nie instalują generatorów wideo, nie renderują i nie zatwierdzają automatycznie jakości**. Dla eksportów używaj `--overwrite` tylko gdy chcesz zastąpić pliki z własnymi poprawkami.
+Komendy przygotowują edytowalne źródła i kontrolę planu. Nie renderują i nie zatwierdzają jakości automatycznie. [Instrukcja](docs/DIRECTOR_SUITE.md) · [Skill](skills/director-suite/SKILL.md)
 
-[Pełna instrukcja i ograniczenia](docs/DIRECTOR_SUITE.md) · [Skill](skills/director-suite/SKILL.md).
+### Kinetic Walk & Talk
+
+Pionowe rolki z chodzącym prezenterem, małymi podpisami i dużymi hasłami, także za sylwetką. `walk-talk prepare` i `walk-talk compose` tworzą edytowalne źródła HyperFrames z dostarczonych mediów i rzeczywistych czasów tekstu. Generowanie ujęć i segmentacja to osobne narzędzia. [Skill](skills/kinetic-walk-talk/SKILL.md) · [Instrukcja](docs/KINETIC_WALK_TALK.md)
+
+### Kinetic launch
+
+Teasery i premiery z dużą typografią na opcjonalnym silniku Kinetic Film. `kinetic setup` sprawdza sumy plików i tworzy lokalny cache, a `render-kinetic` zapisuje karty produkcji, kontrolę dynamiki i dowody zgodności źródeł z MP4. Kompozycje są poziome 16:9.
+
+```bash
+python -S studio.py kinetic setup --source /path/to/scenario-kinetic-film
+python -m pip install -r requirements-kinetic.txt
+python -S studio.py kinetic demo --render --res 720 --samples 2
+```
+
+[Kinetic Film 30 s ze źródłami](examples/kinetic-launch/README.md) · [Showcase 36 s](examples/showcase/README.md) · [Workflow](docs/KINETIC_FILM.md)
 
 </details>
 
-## Jakość jako część procesu
+## Budowa repozytorium
 
-Każdy film ma osobny katalog `output/jobs/<id>/`. Render jest powiązany z SHA pliku i stanem źródeł z chwili renderowania. Nowa kompozycja wymaga nowego renderu; ponowny `probe` nie zatwierdzi starych klatek jako nowego projektu. Kontrola długości obrazu zapobiega maskowaniu brakujących klatek przez audio.
+| Ścieżka | Zawartość |
+| --- | --- |
+| `studio.py` | Główne CLI: produkcje, trasy, skille, render, kontrola, recenzja |
+| `scripts/` | Moduły studia: adaptery silników, edytor, galeria, plan filmu, SFX, lint ruchu, quickstart, release check |
+| `skills/` | Skille dla agenta: `creative-director` (główny), `production`, `motion-design`, `intake`, `director-suite`, `kinetic-launch`, `kinetic-walk-talk`, `shotcraft-motion` · [indeks](skills/INDEX.md) |
+| `config/` | Trasy produkcji, presety ruchu, menu kierunków, receptury ShotCraft, mapa agentów, runtime |
+| `templates/` | Startowe kompozycje HTML, tokeny, helpery kamery i rytmu, szablony galerii recenzji |
+| `examples/` | Laboratorium presetów, galeria ShotCraft, pokazówki z kodem źródłowym |
+| `assets/` | Tła, fonty z licencjami OFL |
+| `SOUND EFFECTS/` | 126 efektów dźwiękowych z indeksem i statusem praw |
+| `references/` | Baza 30 promptów HyperFrames |
+| `docs/` | Instrukcje: produkcja, CLI, silniki, recenzja, biblioteka, prawa do mediów |
+| `tests/` | Testy jednostkowe i przeglądarkowe (Playwright) |
+| `tools/repos/` | 38 przypiętych repozytoriów rozszerzeń, pobieranych na żądanie (ignorowane przez Git) |
+| `output/jobs/<id>/` | Twoje produkcje: brief, źródła, rendery, dowody (ignorowane przez Git) |
 
-`pack` wymaga kontroli i recenzji. Sprawdza zapisane dowody, ale nie zastępuje oglądania i odsłuchu. Dla stron agent sprawdza układ, klawiaturę, responsive, reduced motion i stany błędu. Bez narzędzia nie deklaruje wykonania testu.
+## Najważniejsze komendy
+
+```bash
+# Start i środowisko
+python -S scripts/quickstart.py --browser --smoke   # zależności + próbny render
+python -S studio.py doctor                          # lokalne narzędzia, offline
+python -S studio.py setup                           # przypięte zależności Node
+
+# Nowy film
+python -S studio.py plan "20 s rolka 9:16 o nowej kolekcji"   # trasa i następne kroki
+python -S studio.py new --kind shorts --format 9:16 --brief "..."  # produkcja w output/jobs/
+python -S studio.py resume JOB                                # kontynuuj niedokończony etap
+python -S studio.py render-html JOB                           # lint + render HyperFrames
+python -S studio.py pack JOB                                  # spakuj po kontroli i recenzji
+
+# Styl i kierunek
+python -S studio.py directions brief --for "aplikacja AI dla studentów"
+python -S studio.py motion presets
+python -S studio.py motion lint scena.html          # „to film, nie prezentacja”
+python -S studio.py styles list
+
+# Demo
+python -S studio.py demo --format 9:16 --render
+```
+
+Pełna lista: [docs/CLI.md](docs/CLI.md) · Proces produkcji: [docs/PRODUCTION.md](docs/PRODUCTION.md)
+
+## Skille i źródła
+
+| Co | Ile | Szczegóły |
+| --- | ---: | --- |
+| Lokalne skille i punkty wejścia | **12** | 14 plików `SKILL.md`, w tym dwa odsyłacze do Creative Director i Kinetic Walk & Talk |
+| Moduły Creative Director | **15** | Brief i kierunek, reżyseria wideo, motion nie slajdy, explainery, web design, UI motion, receptury, anti-slop, humanizer PL/EN, trendy 2026, silniki, sesja montażysty, feedback, recenzja, źródła |
+| Przypięte repozytoria rozszerzeń | **38** | Skille, receptury, szablony i przykłady w wersjach z [sources.lock.json](sources.lock.json) |
+
+Najważniejsze źródła wiedzy, zaadaptowane z zachowaniem licencji:
+
+| Źródło | Wkład |
+| --- | --- |
+| [Elaya AI Design Skills](https://github.com/elayadesign/ai-design-skills) | Strategia landing page, zgodność statycznego UI, znaczący motion |
+| [Taste Skill v2](https://github.com/Leonxlnx/taste-skill) | Art direction, typografia, kompozycja, ocena screenshotów |
+| [Hypermotion](https://github.com/psiddharthdesign/hypermotion) | Profil marki, reżyseria explainera, sceny `.hype` |
+| [Scenario Kinetic Film](https://www.scenario.com/explorations/kinetic-film/) | Sceny na beat gridzie, kamera CSS 3D, motion blur |
+| [Unslop](https://github.com/heydamir/unslop) | 4-etapowy audyt redline i sceny Before→After (`unslop-story`) |
+| [Opus 5.5 Video Styles](https://github.com/HiAPIAI/awesome-opus-5-5-video-styles) + [Opus 5.5 Videos](https://github.com/yihui-dev/awesome-opus5-5-videos) | 12 kanonicznych stylów wideo, prompty referencyjne, fizyka sprężyn |
+| [bang-motion](https://github.com/bangtutorial/bang-motion) | Kierunki stylu dla presetów (kod napisany od nowa) |
+| [Video ShotCraft](https://github.com/Vincentwei1021/video-shotcraft) | Receptury ujęć produktowych |
+
+Przygotowanie skilli dla wybranego trybu (pobiera instrukcje, nie uruchamia kodu upstream ani płatnych usług):
+
+```bash
+python -S studio.py skills plan --mode video     # albo website, ui-motion
+python -S studio.py skills setup --mode video
+python -S studio.py skills check --mode video
+python -S scripts/bootstrap_library.py           # opcjonalnie: wszystkie 38 źródeł
+```
+
+Brief, istniejąca marka i dostępność mają pierwszeństwo przed stylistycznymi domyślnościami upstream. [Indeks skilli](skills/INDEX.md) · [Biblioteka](docs/LIBRARY.md) · [Wersje źródeł](docs/SOURCE_VERSIONS.md)
+
+### Zainstaluj skill w profilu agenta
+
+Gdy chcesz wywoływać Creative Director także z innych projektów. Instalator domyślnie tylko pokazuje plan i nie nadpisuje istniejących instalacji.
+
+```bash
+python -S scripts/install_skill.py --agent claude            # plan
+python -S scripts/install_skill.py --agent claude --execute  # instalacja
+python -S scripts/install_skill.py --agent codex --execute
+python -S scripts/install_skill.py --agent hermes --execute
+```
+
+Własny katalog: `--dest`. [Ścieżki profili i kompatybilność](docs/AGENT_SETUP.md)
+
+## Jakość i bezpieczeństwo
+
+- **Render powiązany ze źródłami.** Każdy render ma sumę SHA pliku i stan źródeł. Nowa kompozycja wymaga nowego renderu, a ponowny `probe` nie zatwierdzi starych klatek.
+- **Dowody przed paczką.** `pack` wymaga kontroli i recenzji. Kontrola długości obrazu nie pozwala, żeby audio zamaskowało brakujące klatki.
+- **Strony sprawdzane w przeglądarce.** Agent sprawdza układ, klawiaturę, responsywność, reduced motion i stany błędów. Bez narzędzia nie deklaruje, że test wykonał.
+- **Żadnych sekretów w repo.** Klucze pochodzą z twojego środowiska, a produkcje są ignorowane przez Git. Rdzeń niczego nie publikuje.
+- **CI:** Linux (Python 3.11 i 3.13), Windows, FFmpeg, rzeczywisty render HyperFrames i testy przeglądarkowe.
 
 ```bash
 python -S -B -m unittest discover -s tests -v
-python -S scripts/smoke_test.py
 python -S scripts/release_check.py
 ```
 
-CI obejmuje Linux/Python 3.11 i 3.13, Windows, FFmpeg, rzeczywisty render HyperFrames oraz testy przeglądarkowe. [Produkcja](docs/PRODUCTION.md) · [CLI](docs/CLI.md) · [Weryfikacja](docs/VALIDATION.md)
+[Weryfikacja](docs/VALIDATION.md) · [Jakość](docs/QUALITY.md) · [Bezpieczeństwo](SECURITY.md)
+
+## Najczęstsze pytania
+
+**Czy muszę płacić za generowanie?**
+Nie. Rdzeń renderuje lokalnie z twoich materiałów. Płatne usługi, np. generowanie ujęć AI albo lektora, działają tylko wtedy, gdy masz do nich dostęp i wyraźnie na to pozwolisz.
+
+**Z jakimi agentami to działa?**
+Z Claude Code, Codexem i Hermesem z dostępem do terminala. Inne agenty mogą korzystać z instrukcji w `AGENTS.md` i `START_HERE.md`.
+
+**Czy agent sam opublikuje film?**
+Nie. Publikacja wymaga twojej autoryzacji, a rdzeń nie ma funkcji publikowania.
+
+**Czy mogę użyć efektów dźwiękowych w filmie komercyjnym?**
+Najpierw sprawdź [status praw do mediów](docs/MEDIA_RIGHTS.md). Prawa do mediów są oddzielne od licencji kodu, a część dokumentów źródłowych biblioteki SFX nadal czeka na uzupełnienie.
+
+**Czy napisy karaoke same się zsynchronizują?**
+Tylko z rzeczywistymi znacznikami czasu słów, np. z transkrypcji z alignerem. Agent nie zgaduje czasów i nie deklaruje synchronizacji z muzyką bez zmierzonego beat gridu.
+
+**Czy presety Canvas to gotowe filmy?**
+Nie. To wzorce ruchu i rytmu. Agent buduje wybrany efekt w kompozycji HyperFrames z twoją marką i sprawdza prawdziwy eksport.
+
+## Instrukcja dla agenta, który otwiera repo
+
+Zacznij od [START_HERE.md](START_HERE.md) i [AGENTS.md](AGENTS.md), następnie przeczytaj [Creative Director](skills/creative-director/SKILL.md). Mapa poleceń i granic możliwości: [AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md).
+
+1. Sprawdź aktualne pliki, stan joba, materiały i istniejące ustalenia.
+2. Przy nowym filmie pokaż różne kierunki; przy poprawce zachowaj wybrany styl. Uszanuj jawne „wybierz za mnie”.
+3. Sprawdź lokalne narzędzia, przygotuj tylko potrzebne zależności i pracuj w `output/jobs/<id>/`.
+4. Zbuduj scenę próbną, potem rough cut i pełną kompozycję z dostępnym dźwiękiem.
+5. Renderuj, oglądaj, sprawdzaj i zbieraj feedback przypisany do konkretnej wersji. Udany eksport to nie akceptacja użytkownika.
 
 ## Materiały i wydania
 
-126 efektów dźwiękowych, 9 teł, fonty z licencjami OFL i źródła pokazówek. Prawa do mediów są oddzielne od licencji kodu; dokumenty źródłowe licencji biblioteki SFX pozostają do uzupełnienia. [Prawa do mediów](docs/MEDIA_RIGHTS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md).
+W repo: 126 efektów dźwiękowych, 9 teł, fonty z licencjami OFL i źródła pokazówek. [Prawa do mediów](docs/MEDIA_RIGHTS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-Sekrety pochodzą z własnego środowiska, produkcje są ignorowane przez Git. Rdzeń nie publikuje filmów; generacje i publikacja wymagają właściwej autoryzacji. [Providerzy](docs/PROVIDERS.md) · [Bezpieczeństwo](SECURITY.md).
-
-[Pełny ZIP v1.1.1](https://github.com/aievolutionpl/social-motion-agent/releases/download/v1.1.1/social-motion-agent-v1.1.1-full.zip) to archiwalne wydanie z 34 źródłami. **Nie zawiera Creative Director ani obecnych poprawek** — użyj aktualnego checkoutu. Nowy pełny ZIP wymaga osobnego zbudowania i publikacji.
+[Pełny ZIP v1.1.1](https://github.com/aievolutionpl/social-motion-agent/releases/download/v1.1.1/social-motion-agent-v1.1.1-full.zip) to archiwalne wydanie z 34 źródłami. **Nie zawiera Creative Director ani nowszych zmian**, więc używaj aktualnego checkoutu.
 
 ## Autor, licencja i współtworzenie
 
-Social Motion Agent stworzyło [AI Evolution Polska](https://www.aievolutionpolska.pl/). Kod udostępniamy na otwartej [licencji MIT](LICENSE). Możesz pobrać projekt, zrobić własny fork, dostosować kod do siebie i udostępniać ulepszenia z zachowaniem informacji o prawach autorskich i treści licencji. Media i zewnętrzne narzędzia mają [osobne warunki](docs/MEDIA_RIGHTS.md).
+Social Motion Agent stworzyło [AI Evolution Polska](https://www.aievolutionpolska.pl/). Kod jest na otwartej [licencji MIT](LICENSE): możesz go pobrać, forkować, dostosować i udostępniać ulepszenia z zachowaniem informacji o prawach autorskich. Media i zewnętrzne narzędzia mają [osobne warunki](docs/MEDIA_RIGHTS.md).
 
-**Pull requesty są mile widziane.** Masz poprawkę, nowy efekt, preset albo przykład użycia? Zrób fork, wprowadź zmianę na osobnej gałęzi i otwórz pull request. Napisz krótko, co zmieniasz i jak to sprawdziłeś. Przy zmianie wizualnej dołącz podgląd na syntetycznych materiałach. [Zasady współtworzenia](CONTRIBUTING.md).
+**Pull requesty są mile widziane.** Nowy efekt, preset, poprawka albo przykład użycia? Zrób fork, wprowadź zmianę na osobnej gałęzi i otwórz pull request z krótkim opisem, co zmieniasz i jak to sprawdziłeś. Przy zmianie wizualnej dołącz podgląd na syntetycznych materiałach. [Zasady współtworzenia](CONTRIBUTING.md)
