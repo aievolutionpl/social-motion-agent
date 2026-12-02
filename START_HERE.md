@@ -32,6 +32,8 @@ Use `studio.py resume JOB` for incomplete film stages. Films stay in `output/job
 
 Portable installation: `docs/AGENT_SETUP.md`. All 38 upstream sources: `scripts/bootstrap_library.py`; the full collection is optional for the first render and focused skill paths. Use `python -S studio.py styles list` and `python -S studio.py unslop-story` for Opus 5.5 video styles and Before->After UI transformation stories.
 
+Coded animation where each motion needs its own curve (`/ruch`): `skills/ruch/SKILL.md`, `python -S studio.py ruch curves|density|lint`, warm-up example `examples/ruch/`.
+
 Openers, promos and coded explainers: read `skills/creative-director/references/motion-not-slides.md`, draft the style brief with `python -S studio.py directions brief --for "..."` and run `python -S studio.py motion lint FILE.html` before `polish`.
 
 Built-in motion presets (19, including the 2026 trend pack: liquid-glass, retro-film, grunge-street, audio-reactive, split-stack-captions, glitch-cut; see `skills/creative-director/references/trends-2026.md`): `python -S studio.py motion presets` or `python -S studio.py motion presets grainy-gradient`. From the repository root run `python3 -m http.server 8000` and open `http://localhost:8000/examples/motion-styles/`. Select a style and seek with the slider or `window.seek(seconds)`; these are canvas examples, not HyperFrames compositions or approved productions. See `examples/motion-styles/README.md`.

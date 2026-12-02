@@ -8,6 +8,8 @@ Opcjonalny skill **[shotcraft-motion](shotcraft-motion/SKILL.md)** dodaje 10 wyb
 
 ## Punkty wejścia agenta
 
+**RUCH (`/ruch`):** `skills/ruch/SKILL.md`. Animacja z kodu, w której każdy ruch ma swoją krzywą: 7 kroków od briefu do 4K z dźwiękiem, 6 zasad + zasada nadrzędna, ~30 przejść, gatunki i strefy telefonu, 24 błędy. `studio.py ruch curves/density/lint`, helpery RUCH w `templates/motion-helpers.js`, przykład `examples/ruch/`.
+
 **Director Suite (Explainroo / Argo / Huashu Motion):** `skills/director-suite/SKILL.md` i `docs/DIRECTOR_SUITE.md`. Dla istniejącego joba z prawdziwym storyboardem użyj `studio.py director plan/qa/handoff/captions/feedback`. Handoffs są szkicami integracji, nie zainstalowanym silnikiem ani zaakceptowanym renderem.
 
 

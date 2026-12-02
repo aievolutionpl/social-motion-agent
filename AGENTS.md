@@ -34,4 +34,6 @@ job-local copies; do not vendor it under MIT. Never treat numeric motion gates a
 
 Owner request on 2026-11-09 authorizes the synthetic silent README showcase under examples/editorial-loop/, docs/images/editorial-loop.gif and docs/media/editorial-loop.mp4. This is an illustration, not a screen recording or approved client production.
 
+For /ruch or requests to fix motion so it does not look AI-made, read skills/ruch/SKILL.md: every motion gets its own curve (studio.py ruch curves/density/lint, RUCH helpers in templates/motion-helpers.js). Count density at the brief; never skip the frame check, even with "zrób od razu".
+
 Video editing sessions: read skills/creative-director/references/editor-session.md. Use studio.py directions session --for SUBJECT --mode footage|product|explainer for an unapproved discussion packet. Tailor options to inspected assets, retain real user choices, and review both picture and encoded sound.

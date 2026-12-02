@@ -17,6 +17,7 @@ In the checkout run `python -S studio.py plan "BRIEF"`, then follow its route, m
 | --- | --- | --- |
 | Reel, explainer, launch film, tutorial, edited footage | `video` | [Video direction](references/video-direction.md) |
 | Walking presenter, kinetic captions or text behind a person | `video` | Route `kinetic-walk-talk`; read `skills/kinetic-walk-talk/SKILL.md` from the checkout |
+| Coded animation, logo intro, reel or ad where motion must not look AI-made (`/ruch`) | `video` | Read `skills/ruch/SKILL.md` from the checkout |
 | Landing page, product website, substantial website redesign / unslopping | `website` | [Website design](references/website-design.md) |
 | Animate a supplied Figma frame, screenshot, product mockup or unslop redline story | `ui-motion` | [UI to motion](references/ui-to-motion.md) |
 

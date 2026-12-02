@@ -1,0 +1,4 @@
+interface:
+  display_name: "RUCH"
+  short_description: "Animacja z kodu, w której każdy ruch ma swoją krzywą"
+  default_prompt: "Użyj $ruch, aby zrobić animację z kodu: brief z liczeniem gęstości, emocja, scenopis, animacja, kontrola klatek, render i dźwięk."
