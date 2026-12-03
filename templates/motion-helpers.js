@@ -187,3 +187,105 @@ const directionalBlur = (amount, { max = 30, horizontal = true, ratio = 0.08 } =
   const v = clamp01(amount) * max;
   return horizontal ? `${v.toFixed(2)} ${(v * ratio).toFixed(2)}` : `${(v * ratio).toFixed(2)} ${v.toFixed(2)}`;
 };
+
+/* ---------- RUCH: każdy ruch ma swoją krzywą (skills/ruch/SKILL.md) ----------
+   Krzywe nazwane od fizyki ruchu, nie od matematyki. Wszystkie przyjmują postęp 0..1 i zwracają 0..1
+   (sprężyste mogą chwilowo przekroczyć 1). Czasy, opóźnienia i rozrzut są deterministyczne. */
+const RUCH = {
+  land: easeOut(4),                         /* lądowanie: szybko wjeżdża, twardo hamuje na miejscu */
+  settle: spring(0.62, 11),                 /* lądowanie lekkiego elementu z jednym małym przeregulowaniem */
+  heavy: (x) => {                           /* ciężar: cofnięcie o ~6%, wolny rozpęd, pewne zatrzymanie */
+    x = clamp01(x);
+    if (x < 0.18) return -0.06 * Math.sin((x / 0.18) * Math.PI / 2);
+    return lerp(-0.06, 1, easeInOut(3)((x - 0.18) / 0.82));
+  },
+  whip: (x) => {                            /* smagnięcie: prawie cały dystans w środkowej 1/3 czasu */
+    x = clamp01(x);
+    return x < 0.5 ? Math.pow(2, 20 * x - 10) / 2 : (2 - Math.pow(2, -20 * x + 10)) / 2;
+  },
+  float: (x) => 0.5 - Math.cos(Math.PI * clamp01(x)) / 2,   /* unoszenie, spokój, idle */
+  exit: easeIn(2),                          /* wyjście: krócej i bez hamowania */
+  pop: backOut(2.2),                        /* UI, ikona, przycisk */
+};
+
+/* Profil ruchu → krzywa i zalecany czas (s). Zakres to punkt startowy, nie norma. */
+const RUCH_TIMING = {
+  land: [0.45, 0.7], settle: [0.5, 0.8], heavy: [0.8, 1.4], whip: [0.18, 0.35],
+  float: [3, 6], exit: [0.25, 0.45], pop: [0.3, 0.5],
+};
+
+/* Deterministyczny „losowy” ułamek 0..1 dla indeksu i ziarna (zamiast Math.random). */
+const ruchHash = (i, seed = 1) => {
+  const h = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+  return h - Math.floor(h);
+};
+
+/* Kolejność: jeden lider, reszta reaguje w nierównych odstępach (min..max sekund).
+   Zwraca czasy startu [lider, ...]; ta sama lista dla tych samych argumentów. */
+const leaderOffsets = (start, count, { min = 0.05, max = 0.16, leadGap = 0.12, seed = 1 } = {}) => {
+  const out = [start];
+  let at = start + leadGap;
+  for (let i = 1; i < count; i++) {
+    out.push(at);
+    at += lerp(min, max, ruchHash(i, seed));
+  }
+  return out;
+};
+
+/* Nakładanie: część zależna rusza `lagFrames` klatek później i kończy później (dłuższy czas). */
+const overlap = (t, start, duration, curve, { lagFrames = 3, fps = 30, stretch = 1.15 } = {}) =>
+  curve(progress(t, start + lagFrames / fps, duration * stretch));
+
+/* Prędkość krzywej (różnica skończona) → rozmycie tylko wtedy, gdy obiekt naprawdę szybko jedzie.
+   Zwraca 0..1; podaj do directionalBlur(). Wolny ruch zostaje ostry (próg `sharpBelow`). */
+const speedAmount = (t, start, duration, curve, { distance = 1, fps = 30, sharpBelow = 0.15, peak = 1 } = {}) => {
+  const dt = 1 / fps;
+  const a = curve(progress(t - dt, start, duration));
+  const b = curve(progress(t, start, duration));
+  const perFrame = Math.abs(b - a) * distance;
+  const norm = clamp01(perFrame / Math.max(1e-6, peak));
+  return norm < sharpBelow ? 0 : (norm - sharpBelow) / (1 - sharpBelow);
+};
+
+/* Kamera: stały, lekki dryf w jednym kierunku w obrębie ujęcia — nigdy nie zawraca.
+   from/to: {s, x, y}; zmianę kierunku rób tylko na cięciu. */
+const cameraDrift = (t, shotStart, shotEnd, from, to) => {
+  const p = RUCH.float(progress(t, shotStart, Math.max(1e-6, shotEnd - shotStart))) * 0.85
+          + progress(t, shotStart, Math.max(1e-6, shotEnd - shotStart)) * 0.15;
+  return { s: lerp(from.s, to.s, p), x: lerp(from.x, to.x, p), y: lerp(from.y, to.y, p) };
+};
+
+/* Odbicia: wysokość każdego kolejnego odbicia × ratio, czas lotu × sqrt(ratio) (fizyka rzutu).
+   Zwraca { y: 0 (podłoga)..1 (wysokość startu), impact: indeks styku lub -1, squash: 0..1 }. */
+const bounce = (t, start, { fall = 0.7, bounces = 3, ratio = 0.5, squashFrames = 3, fps = 30 } = {}) => {
+  let local = t - start;
+  if (local <= 0) return { y: 1, impact: -1, squash: 0, done: false };
+  if (local < fall) {
+    const p = local / fall;
+    return { y: 1 - p * p, impact: -1, squash: 0, done: false };
+  }
+  local -= fall;
+  let h = 1, flight = 2 * fall;
+  for (let i = 0; i < bounces; i++) {
+    h *= ratio; flight *= Math.sqrt(ratio);
+    if (local < flight) {
+      const p = local / flight;
+      const y = 4 * h * p * (1 - p);
+      /* ugięcie tylko przy podłodze: w locie kulka odzyskuje kształt (brak „squash w powietrzu”) */
+      const touch = clamp01(1 - y / (0.06 * h));
+      const squash = Math.max(0, 1 - local * fps / squashFrames) * Math.sqrt(h / ratio) * touch;
+      return { y, impact: i, squash, done: false };
+    }
+    local -= flight;
+  }
+  return { y: 0, impact: bounces, squash: Math.max(0, 1 - local * fps / squashFrames) * h, done: true };
+};
+
+/* Squash & stretch z zachowaniem objętości: amount > 0 spłaszcza, < 0 wydłuża. */
+const squashStretch = (amount, max = 0.35) => {
+  const a = Math.max(-max, Math.min(max, amount));
+  return { sx: 1 + a, sy: 1 / (1 + a) };
+};
+
+/* Klatkowanie (on twos / stop-motion): kwantyzuj czas do `fps` kroków na sekundę. */
+const stepTime = (t, fps = 12) => Math.floor(t * fps + 1e-6) / fps;

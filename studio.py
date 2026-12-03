@@ -22,6 +22,7 @@ import motion_catalog
 import shotcraft_pack
 import motion_directions
 import motion_lint
+import ruch
 import sfx_catalog
 import style_atlas
 import unslop_story
@@ -149,6 +150,15 @@ def main():
     p.add_argument("--level")
     p.add_argument("--rendered", action="store_true", help="tylko efekty z gotowym klipem i szablonem HTML")
     p.add_argument("--limit", type=int, default=12)
+    p = sub.add_parser("ruch", help="RUCH: każdy ruch ma swoją krzywą; curves, density (gęstość briefu), lint zasady nadrzędnej")
+    p.add_argument("action", choices=("curves", "density", "lint"))
+    p.add_argument("query", nargs="?", default="", help="lint: plik HTML/JS sceny")
+    p.add_argument("--duration", type=float, default=0, help="density: długość filmu w sekundach")
+    p.add_argument("--events", type=int, default=0, help="density: liczba głównych zdarzeń ruchu (wejścia, przejścia, akcenty)")
+    p.add_argument("--transitions", type=int, default=0, help="density: liczba różnych rodzajów przejść")
+    p.add_argument("--words", type=int, default=0, help="density: liczba słów na ekranie")
+    p.add_argument("--format", dest="fmt", default="9:16", help="density: 9:16, 4:5, 1:1, 16:9")
+    p.add_argument("--emotion", default="", help="density: energia, ciezar, spokoj, elegancja, zabawa, napiecie")
     p = sub.add_parser("directions", help="Menu kierunków motion: 10 stylów, 19 konceptów openerów, 6 explainerów, tło, przejścia; brief i porównanie odcisków")
     p.add_argument("action", choices=("list", "show", "brief", "compare", "session"))
     p.add_argument("query", nargs="*", help="list: menu; show: slug lub numer konceptu; compare: dwa odciski struktury")
@@ -354,6 +364,15 @@ def main():
                 return int(not report["passed"])
             else:
                 emit(motion_catalog.recipe(args.query or None))
+        elif args.command == "ruch":
+            if args.action == "curves":
+                emit(ruch.curves())
+            elif args.action == "density":
+                emit(ruch.density(args.duration, args.events, args.transitions, args.words, args.fmt, args.emotion))
+            else:
+                if not args.query:
+                    raise ValueError("Podaj plik sceny: studio.py ruch lint scena.html")
+                emit(ruch.lint(Path(args.query)))
         elif args.command == "directions":
             if args.action == "list":
                 emit(motion_directions.list_menus(args.query[0] if args.query else None))

@@ -202,6 +202,17 @@ python -S studio.py director feedback output/jobs/ID --at 4.2 --x 0.6 --y 0.3 --
 
 Komendy przygotowują edytowalne źródła i kontrolę planu. Nie renderują i nie zatwierdzają jakości automatycznie. [Instrukcja](docs/DIRECTOR_SUITE.md) · [Skill](skills/director-suite/SKILL.md)
 
+### RUCH: każdy ruch ma swoją krzywą
+
+Wpisz `/ruch` i opisz animację. Skill prowadzi 7 kroków (brief → emocja → scenopis → animacja → klatki → render → dźwięk), liczy gęstość już przy briefie i usuwa nawyki animacji z AI: jedną krzywą na wszystko, równy stagger, rozmyty cały kadr, stojącą kamerę. Dopisz „zrób od razu”, a pominie pytania, ale klatki i tak sprawdzi.
+
+```bash
+python -S studio.py ruch density --duration 10 --events 9 --transitions 7 --words 30   # „za gęsto” + konkretne cięcia
+python -S studio.py ruch lint output/jobs/ID/source/index.html
+```
+
+[Skill](skills/ruch/SKILL.md) · [Przykład: kulka → „Gotowe.”](examples/ruch/README.md)
+
 ### Kinetic Walk & Talk
 
 Pionowe rolki z chodzącym prezenterem, małymi podpisami i dużymi hasłami, także za sylwetką. `walk-talk prepare` i `walk-talk compose` tworzą edytowalne źródła HyperFrames z dostarczonych mediów i rzeczywistych czasów tekstu. Generowanie ujęć i segmentacja to osobne narzędzia. [Skill](skills/kinetic-walk-talk/SKILL.md) · [Instrukcja](docs/KINETIC_WALK_TALK.md)
@@ -226,7 +237,7 @@ python -S studio.py kinetic demo --render --res 720 --samples 2
 | --- | --- |
 | `studio.py` | Główne CLI: produkcje, trasy, skille, render, kontrola, recenzja |
 | `scripts/` | Moduły studia: adaptery silników, edytor, galeria, plan filmu, SFX, lint ruchu, quickstart, release check |
-| `skills/` | Skille dla agenta: `creative-director` (główny), `production`, `motion-design`, `intake`, `director-suite`, `kinetic-launch`, `kinetic-walk-talk`, `shotcraft-motion` · [indeks](skills/INDEX.md) |
+| `skills/` | Skille dla agenta: `creative-director` (główny), `production`, `motion-design`, `intake`, `director-suite`, `kinetic-launch`, `kinetic-walk-talk`, `shotcraft-motion`, `ruch` · [indeks](skills/INDEX.md) |
 | `config/` | Trasy produkcji, presety ruchu, menu kierunków, receptury ShotCraft, mapa agentów, runtime |
 | `templates/` | Startowe kompozycje HTML, tokeny, helpery kamery i rytmu, szablony galerii recenzji |
 | `examples/` | Laboratorium presetów, galeria ShotCraft, pokazówki z kodem źródłowym |
