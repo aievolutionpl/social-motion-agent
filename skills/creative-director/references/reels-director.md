@@ -59,6 +59,10 @@ Set authorization true only with actual permission; sample values are placeholde
 
 The reference command returns the exact job-relative content-addressed profile path. Use that path, not the placeholder. Revised observations create a new record; existing records are preserved. The plan includes the style data as guidance; the agent still must implement original scenes and actual motion. References and profiles stay in the local job.
 
+## GSAP craft for coded reels
+
+For masked words, shape transitions, drawn diagrams or product focus, read [GSAP Motion Craft](gsap-motion-craft.md). Use its original helpers and actual local plugin paths. Do not imply automatic alpha segmentation or beat detection; retain measured captions and human review.
+
 ## Production acceptance
 
 Respect the existing approval/variant/pack gates. Before delivery inspect the 9:16 composition and current platform overlays; verify claims, rights, crop, actual captions and audio, motion seek, black/frozen frames, flash safety and legibility on phone and muted playback. Use current renderer adapters and ffprobe. A plan or a reference hash does not prove a rendered film. No provider calls, publication, or upstream runtime installation by this module.

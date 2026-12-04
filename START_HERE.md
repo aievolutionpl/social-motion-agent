@@ -42,4 +42,6 @@ For an editing consultation, run `python -S studio.py directions session --for "
 
 Instagram/Reels: read `skills/creative-director/references/reels-director.md` and run `python -S studio.py reels list` or `python -S studio.py reels plan "20 s rolka o produkcie"`. This is an editorial plan, not an approved render. Keep the existing job and evidence gates.
 
+GSAP Motion Craft: `python -S studio.py gsap list` and `python -S studio.py gsap demo --render`. Read `skills/creative-director/references/gsap-motion-craft.md`; selected official guidance is bundled locally with its MIT license. Keep the existing HyperFrames/FFmpeg gates.
+
 Local effect bank: `python -S studio.py prompts list/find/show` — 30 HyperFrames recipes, full text in `references/hyperframes-prompts.md`. Use `show ID` for the shared deterministic capture contract; these are not pre-rendered effects.

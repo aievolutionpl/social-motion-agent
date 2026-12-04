@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/greensock/gsap-skills",
+  "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+  "license": "MIT",
+  "files": [
+    {
+      "upstream_path": "LICENSE",
+      "path": "LICENSE",
+      "git_blob_sha": "fa2fe218371ee47b741db9d0fa7cf17cddc03eb8"
+    },
+    {
+      "upstream_path": "skills/gsap-core/SKILL.md",
+      "path": "gsap-core.md",
+      "git_blob_sha": "98639432f4112b664aa5e53cf5d8ea1a4697eff9"
+    },
+    {
+      "upstream_path": "skills/gsap-timeline/SKILL.md",
+      "path": "gsap-timeline.md",
+      "git_blob_sha": "1fed372b0e5276b2a207d80bc23f81180a0dff55"
+    },
+    {
+      "upstream_path": "skills/gsap-performance/SKILL.md",
+      "path": "gsap-performance.md",
+      "git_blob_sha": "05792acf5b0ea7fd30042cdc5e91282e8e047898"
+    },
+    {
+      "upstream_path": "skills/gsap-plugins/SKILL.md",
+      "path": "gsap-plugins.md",
+      "git_blob_sha": "bb5f7483038adf26a889c8b2b85e3ef2cf0141dc"
+    },
+    {
+      "upstream_path": "skills/gsap-utils/SKILL.md",
+      "path": "gsap-utils.md",
+      "git_blob_sha": "367e405e027936ce6b5fb85ec996beb135715194"
+    }
+  ]
+}

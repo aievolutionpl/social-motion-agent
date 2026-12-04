@@ -38,6 +38,7 @@ import film_plan
 import film_variants
 import shotcraft_compose
 import reels_director
+import gsap_craft
 
 
 def emit(value):
@@ -64,6 +65,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     film_commands.add_parsers(sub)
     reels_director.add_parsers(sub)
+    gsap_craft.add_parsers(sub)
     p = sub.add_parser("prompts", help="30 offline HyperFrames implementation recipes")
     p.add_argument("action", choices=("list", "find", "show"))
     p.add_argument("query", nargs="?", default="")
@@ -241,6 +243,8 @@ def main():
     try:
         if args.command in ("plan", "selects", "variants"):
             return film_commands.run(args, job_path, emit)
+        if args.command == "gsap":
+            return gsap_craft.run(args, emit)
         if args.command == "reels":
             return reels_director.run(args, job_path, emit)
         if args.command == "prompts":
