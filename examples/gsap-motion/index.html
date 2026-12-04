@@ -61,6 +61,8 @@ SocialGSAP.focus(tl, document.querySelector(".card"), 3.1, {scale:.97, duration:
 SocialGSAP.focus(tl, document.querySelector(".card"), 5.3, {scale:1, duration:.85});
 tl.fromTo(".bottom", {y:42, autoAlpha:0}, {y:0, autoAlpha:1, duration:.74, ease:"power3.out"}, 5.3);
 tl.fromTo(".fill", {scaleX:0}, {scaleX:1, duration:8, ease:"none"}, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines.main = tl;
 SocialGSAP.bind(tl, 8);
 window.motionReady = true;
 </script>
