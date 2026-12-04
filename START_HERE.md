@@ -40,4 +40,6 @@ Built-in motion presets (19, including the 2026 trend pack: liquid-glass, retro-
 
 For an editing consultation, run `python -S studio.py directions session --for "temat filmu" --mode footage` (also `product`, `explainer`) and follow [Editing partner](skills/creative-director/references/editor-session.md). This prepares choices; it does not render or approve a film.
 
+Instagram/Reels: read `skills/creative-director/references/reels-director.md` and run `python -S studio.py reels list` or `python -S studio.py reels plan "20 s rolka o produkcie"`. This is an editorial plan, not an approved render. Keep the existing job and evidence gates.
+
 Local effect bank: `python -S studio.py prompts list/find/show` — 30 HyperFrames recipes, full text in `references/hyperframes-prompts.md`. Use `show ID` for the shared deterministic capture contract; these are not pre-rendered effects.
