@@ -37,3 +37,5 @@ Owner request on 2026-11-09 authorizes the synthetic silent README showcase unde
 For /ruch or requests to fix motion so it does not look AI-made, read skills/ruch/SKILL.md: every motion gets its own curve (studio.py ruch curves/density/lint, RUCH helpers in templates/motion-helpers.js). Count density at the brief; never skip the frame check, even with "zrób od razu".
 
 Video editing sessions: read skills/creative-director/references/editor-session.md. Use studio.py directions session --for SUBJECT --mode footage|product|explainer for an unapproved discussion packet. Tailor options to inspected assets, retain real user choices, and review both picture and encoded sound.
+
+For Instagram/Reels, read skills/creative-director/references/reels-director.md; use studio.py reels plan/list/show and reels reference for authorized local style observations. Keep existing production gates, route, assets and approved brand; these are planning tools, not automatic video analysis or rendering.

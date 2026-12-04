@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "recipes": [
+    {
+      "id": "depth-typography",
+      "name": "Depth Typography",
+      "purpose": "Presenter-led expertise and a human story",
+      "keywords": [
+        "prezent",
+        "presenter",
+        "talking head",
+        "sylwet",
+        "ekspert",
+        "podcast",
+        "interview",
+        "wywiad"
+      ],
+      "routes": [
+        "kinetic-walk-talk",
+        "shorts"
+      ],
+      "needs": [
+        "authorized presenter footage",
+        "measured speech alignment",
+        "optional aligned foreground alpha"
+      ],
+      "fallback": "If alpha is missing, keep hero type beside or above the subject; use phrase captions only with actual phrase timing.",
+      "hook": "Open on a strong spoken claim and a large word in the depth plane.",
+      "build": [
+        "Introduce the subject with restrained parallax; keep the eyes unobstructed.",
+        "Reveal the concrete demonstration or supporting B-roll; move only on emphasis.",
+        "End on a clear payoff, with a matching first/last visual when appropriate."
+      ],
+      "captions": "Small legible captions separate from hero type; measured word times for karaoke.",
+      "audio": "Prioritize clean speech; place impacts on genuine emphasis.",
+      "transition": "Occlusion or motivated cut; do not mask faces with text.",
+      "avoid": "Random punch-ins, alpha edge halos, repeated bounce on every word."
+    },
+    {
+      "id": "spatial-product",
+      "name": "Spatial Product Reveal",
+      "purpose": "App or product launch with a clear feature and result",
+      "keywords": [
+        "produkt",
+        "product",
+        "saas",
+        "launch",
+        "premier",
+        "mockup",
+        "aplikac",
+        "app"
+      ],
+      "routes": [
+        "showcase",
+        "shorts"
+      ],
+      "needs": [
+        "brand-approved product image, model or actual UI",
+        "feature claim evidence"
+      ],
+      "fallback": "Use a deterministic 2.5D layered composition from supplied media when a 3D model is unavailable.",
+      "hook": "Reveal the actual product in motion with a short, specific benefit.",
+      "build": [
+        "Orbit or push into one detail, using motivated camera movement.",
+        "Show that feature doing something useful; label only the important detail.",
+        "Settle on the product and one clear next action."
+      ],
+      "captions": "Short editorial labels; preserve contrast over glass.",
+      "audio": "Use a subtle rise and one reveal impact; no claimed beat sync without a measured grid.",
+      "transition": "Match shapes or pass through an existing foreground plane.",
+      "avoid": "Unrelated glass cards, simulated features presented as real, unreadable tiny UI."
+    },
+    {
+      "id": "editorial-documentary",
+      "name": "Editorial Documentary",
+      "purpose": "Brand story, travel, cultural or educational narrative",
+      "keywords": [
+        "histori",
+        "story",
+        "document",
+        "report",
+        "travel",
+        "podroz",
+        "editorial",
+        "magazyn"
+      ],
+      "routes": [
+        "shorts",
+        "editing"
+      ],
+      "needs": [
+        "licensed or owned images/footage",
+        "verified factual narrative"
+      ],
+      "fallback": "Use original diagrams and authorized stills; label reconstructions and do not invent archive footage.",
+      "hook": "Start with a striking real image and a concise narrative tension.",
+      "build": [
+        "Introduce place, person or context with a single editorial annotation.",
+        "Intercut detail, evidence and wider shot; maintain a coherent visual motif.",
+        "Resolve the story with one thoughtful takeaway."
+      ],
+      "captions": "Restrained typography and purposeful labels; measured speech cues if narrated.",
+      "audio": "Room tone, voice and restrained texture; do not cover the narration.",
+      "transition": "Match cut, paper edge or simple cut, chosen to support meaning.",
+      "avoid": "Generic slideshow, fake archival evidence, excessive grain or tape effects."
+    },
+    {
+      "id": "workflow-reveal",
+      "name": "AI Workflow Reveal",
+      "purpose": "Show a real workflow, tutorial or useful automation",
+      "keywords": [
+        "workflow",
+        "automat",
+        "tutorial",
+        "poradnik",
+        "ai",
+        "codex",
+        "claude",
+        "krok",
+        "screen",
+        "demo"
+      ],
+      "routes": [
+        "tutorial",
+        "showcase",
+        "shorts"
+      ],
+      "needs": [
+        "real screen capture or explicitly labelled mockup",
+        "verified steps and result"
+      ],
+      "fallback": "Build a clearly labelled explanatory animation if no screen recording is available; never simulate proof.",
+      "hook": "Show the actual result first, then reveal how it was achieved.",
+      "build": [
+        "Show the starting state or friction in a tight crop.",
+        "Demonstrate the two or three decisive interactions; guide the eye with a cursor and focus.",
+        "Return to the result and explain what the viewer can try."
+      ],
+      "captions": "Short step labels outside the interactive area; ensure phone readability.",
+      "audio": "Voice or actual recorded UI sounds, with sparse accent SFX.",
+      "transition": "Zoom into a relevant UI element and match to the next state.",
+      "avoid": "Tiny full-desktop screenshots, fake clicks/results, decorative dashboards."
+    },
+    {
+      "id": "kinetic-punch",
+      "name": "Kinetic Punch",
+      "purpose": "Graphic-led campaign, event, teaser or announcement",
+      "keywords": [
+        "kampan",
+        "campaign",
+        "event",
+        "promoc",
+        "teaser",
+        "typograf",
+        "typograph",
+        "motion",
+        "muzyk",
+        "music"
+      ],
+      "routes": [
+        "shorts",
+        "typography"
+      ],
+      "needs": [
+        "approved message and brand type",
+        "authorized audio if music-led"
+      ],
+      "fallback": "Use deterministic silent visual accents or supplied narration when music or a measured beat grid is absent.",
+      "hook": "Make a single bold headline arrive through meaningful motion.",
+      "build": [
+        "Break the message into a few strong visual phrases with varied curves.",
+        "Reveal the signature graphic, offer or product with a single decisive transition.",
+        "Hold the final benefit/CTA long enough to read; optionally close a visual loop."
+      ],
+      "captions": "High-contrast large type with a readable hold; never stack competing headlines.",
+      "audio": "Align to detected onsets only if measured; otherwise call cues proposed.",
+      "transition": "One primary mask or match cut, supported by simple cuts.",
+      "avoid": "Every element bouncing, rapid flashes, all cuts on an identical rhythm."
+    },
+    {
+      "id": "proof-first-ugc",
+      "name": "Proof-first UGC",
+      "purpose": "Credible customer-style demonstration or service offer",
+      "keywords": [
+        "ugc",
+        "testimonial",
+        "customer",
+        "klient",
+        "recenz",
+        "review",
+        "food",
+        "jedzeni",
+        "uslug",
+        "service",
+        "reklam",
+        "ad "
+      ],
+      "routes": [
+        "shorts",
+        "editing"
+      ],
+      "needs": [
+        "authorized real demonstration or genuine testimonial",
+        "evidence for measurable claims"
+      ],
+      "fallback": "Use an honest product walkthrough; never generate a fake customer endorsement or invented before/after result.",
+      "hook": "Show a real problem, visible result or genuine first-person observation.",
+      "build": [
+        "Establish the need with specific context and human-scale footage.",
+        "Show the product or service solving the need using actual evidence.",
+        "End with the practical result and a natural, truthful CTA."
+      ],
+      "captions": "Natural phrase captions, emphasis only on significant words.",
+      "audio": "Use original speech and room tone; keep music below voice.",
+      "transition": "Natural jump cut or match-on-action, not effects for their own sake.",
+      "avoid": "Fabricated reviews, false results, overproduced fake authenticity."
+    }
+  ]
+}

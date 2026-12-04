@@ -114,6 +114,18 @@ python -S studio.py directions session --for "jak działa magazyn energii" --mod
 
 Komenda zwraca propozycje i strukturę pracy. Nagrań nie analizuje sama: agent dopasowuje propozycje po obejrzeniu materiału i nie zatwierdza decyzji za ciebie. [Workflow montażysty](skills/creative-director/references/editor-session.md).
 
+## Reels Director (Instagram-first)
+
+Sześć autorskich receptur: Depth Typography, Spatial Product Reveal, Editorial Documentary, AI Workflow Reveal, Kinetic Punch i Proof-first UGC. Planer dobiera dwa kierunki i trzy kąty otwarcia, rozpisuje oś czasu klatka po klatce i podaje awaryjny wariant przy brakujących materiałach. Nie renderuje ani nie przewiduje zasięgów.
+
+```bash
+python -S studio.py reels list
+python -S studio.py reels plan "Tutorial AI: automatyzacja workflow" --duration 20 --recipe workflow-reveal
+python -S studio.py reels reference JOB --source notes/reference-input.json
+```
+
+Własny profil inspiracji zapisuje obserwacje dostarczone po obejrzeniu autoryzowanego nagrania (nie automatyczna analiza). Jest powiązany z SHA zarejestrowanego materiału, a kolejne wersje nie nadpisują poprzednich. [Workflow, przykłady i format JSON](skills/creative-director/references/reels-director.md). Render nadal powstaje przez istniejący HyperFrames/FFmpeg workflow i bramki jakości.
+
 ## Style, efekty i trendy
 
 ### 19 presetów ruchu w laboratorium

@@ -71,6 +71,17 @@ def plan(brief, folder=None, *, kind=None, profile=None):
         commands = [command + ["selects", str(folder), "--query", brief], command + ["variants", "openings", str(folder), "--query", brief]]
     else:
         commands = [command + ["resume", str(folder)]]
+    # An Instagram-specific editorial planning step, without changing production routing.
+    if aspect == "9:16" and re.search(r"rolk|reels?|instagram", plain):
+        reels_cmd = command + ["reels", "plan", brief]
+        if folder and job.get("format") == "9:16":
+            reels_cmd += ["--job", str(folder)]
+        elif folder:
+            reels_cmd = None  # Preserve an explicitly chosen nonvertical job.
+        else:
+            reels_cmd += ["--duration", str(duration)]
+        if reels_cmd and 10 <= job.get("duration_sec", duration) <= 90 and job.get("language", "pl") in ("pl", "en"):
+            commands.insert(0, reels_cmd)
     memory = style_feedback.summary(folder.parent if folder else core.ROOT / "output/jobs",
                                     profile or job.get("style_profile", "local"))
     return {"brief": brief, "route": selected, "purpose": config["purpose"], "engine": config["engine"],
