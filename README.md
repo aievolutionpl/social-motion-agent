@@ -126,6 +126,17 @@ python -S studio.py reels reference JOB --source notes/reference-input.json
 
 Własny profil inspiracji zapisuje obserwacje dostarczone po obejrzeniu autoryzowanego nagrania (nie automatyczna analiza). Jest powiązany z SHA zarejestrowanego materiału, a kolejne wersje nie nadpisują poprzednich. [Workflow, przykłady i format JSON](skills/creative-director/references/reels-director.md). Render nadal powstaje przez istniejący HyperFrames/FFmpeg workflow i bramki jakości.
 
+## GSAP Motion Craft
+
+Pięć oficjalnych skilli GreenSock (Core, Timeline, Plugins, Utils, Performance) w przypiętej wersji MIT i warstwa zasad dla deterministycznego renderowania filmów. Gotowe helpery oraz oryginalny pionowy przykład wykorzystują SplitText, DrawSVG i MorphSVG z istniejącej wersji GSAP. Bez nowych zależności npm.
+
+```bash
+python -S studio.py gsap list
+python -S studio.py gsap demo --render
+```
+
+[Zasady, receptury i źródła](skills/creative-director/references/gsap-motion-craft.md) · [Przykład](examples/gsap-motion/README.md). Status CLI nie jest dowodem renderu, a udany eksport nie zastępuje oględzin.
+
 ## Style, efekty i trendy
 
 ### 19 presetów ruchu w laboratorium

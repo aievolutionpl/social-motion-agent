@@ -18,6 +18,8 @@ Run `python -S studio.py --help` for the complete parser and subcommand help.
 | reels list / show RECIPE | Six original Instagram-first editorial recipes |
 | reels plan BRIEF [--recipe ID] [--duration SEC] [--language pl\\|en] [--job JOB] [--reference PATH] | Two directions, three hook angles and frame-aligned planning beats; no render |
 | reels reference JOB --source PATH | Validate declared authorization, registered media SHA and observations; save immutable content-addressed style JSON |
+| gsap list | Inspect six motion recipes, five pinned GreenSock skill documents and local runtime file presence |
+| gsap demo [--render] | Create an original 8-second 9:16 GSAP SplitText/DrawSVG/MorphSVG demo and optionally render with HyperFrames |
 | render-html JOB --name NAME | Lint, render with HyperFrames and probe |
 | walk-talk prepare JOB --mode footage\|recording\|ai | Create editable walking-presenter shot, text and sound plans without provider calls |
 | director plan JOB --profile explainer\|demo\|launch | Compute editable beat-sheet JSON/Markdown from a validated storyboard |

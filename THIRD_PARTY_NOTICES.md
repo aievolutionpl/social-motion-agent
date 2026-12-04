@@ -17,3 +17,7 @@ The optional engine is distributed separately by Scenario at https://www.scenari
 This repository contains an integration adapter and a file-integrity pin, not the upstream engine.
 The supplied upstream skill did not include a standalone engine license; no MIT relicensing is claimed.
 Font OFL notices remain with the cached/job-local package. See docs/KINETIC_FILM.md and docs/MEDIA_RIGHTS.md.
+
+## Official GSAP skill documentation
+
+Five unmodified MIT skill documents from https://github.com/greensock/gsap-skills at commit aed9cfd3277740755f6bfc1155c7aa645403b760 are stored under skills/creative-director/references/gsap-official/. Original license and per-file Git blob IDs are included there. The film-specific guide, helper and demo are original. The existing GSAP npm runtime retains its separate license.

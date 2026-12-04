@@ -39,3 +39,5 @@ For /ruch or requests to fix motion so it does not look AI-made, read skills/ruc
 Video editing sessions: read skills/creative-director/references/editor-session.md. Use studio.py directions session --for SUBJECT --mode footage|product|explainer for an unapproved discussion packet. Tailor options to inspected assets, retain real user choices, and review both picture and encoded sound.
 
 For Instagram/Reels, read skills/creative-director/references/reels-director.md; use studio.py reels plan/list/show and reels reference for authorized local style observations. Keep existing production gates, route, assets and approved brand; these are planning tools, not automatic video analysis or rendering.
+
+For GSAP/HyperFrames animation, read skills/creative-director/references/gsap-motion-craft.md and its selected official pinned references. Use the existing runtime, finite paused timelines, explicit time states and real frame checks; interactive web advice never overrides film seek determinism. Use studio.py gsap list/demo for the toolkit and synthetic example.
