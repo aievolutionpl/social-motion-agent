@@ -57,6 +57,10 @@ Setup uses locked Node dependencies. The first render may need Chromium. Supplie
 
 HyperFrames/GSAP is the default HTML renderer. Hypermotion is a separate desktop/CLI/MCP product with native `.hype` scenes; downloading its skills does not install the app. Verify its platform/runtime and a small export before production. Do not silently substitute an explicitly requested engine. [Hypermotion setup](HYPERMOTION.md).
 
+## Presenter mattes and edit handoff
+
+For captions behind a moving person, [walk-talk matte](KINETIC_WALK_TALK.md#lokalne-wycinanie-sylwetki) builds a silent VP9 foreground from a registered mask or optional local RVM model. After rendering, [editor dailies](EDITOR_WORKSPACE.md#frame-and-audio-review) links directly to repeated frames and possible audio offsets. For an assembly timeline, `editor otio` writes editable picture and audio tracks with relative references. Check framing and rebuild the final mix in your editor.
+
 ## Verification and limits
 
 Render receipts bind a generated MP4 to its source fingerprint. Source edits require re-rendering; probing an old file cannot reapprove it. Video stream duration is checked independently of container/audio duration. Packaging still requires actual visual/audio review evidence.

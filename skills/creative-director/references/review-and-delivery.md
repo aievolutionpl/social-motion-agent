@@ -14,6 +14,8 @@ Check the actual encoded output, not only the composition preview:
 
 Use the project's `check`, `sheet`, `probe` and `pack` commands as documented. Preserve render/source provenance from the actual renderer. After source changes, produce a new render and review that output; do not manufacture a provenance record or mark an old file current to pass a gate. An imported file with no trustworthy render history can be inspected, but its relationship to editable sources remains unverified.
 
+For possible stutter or beat drift, run `python -S studio.py editor dailies JOB --render renders/VERSION.mp4` from the checkout. Inspect the returned review page and listen around flagged times. Level rises also occur in speech. Use render-bound markers for specific intended hits. For a handoff from `timeline.json`, use `editor otio JOB` and preserve relative media links. Read `docs/EDITOR_WORKSPACE.md` for scope and limitations.
+
 The production record's approval fields must describe real review. A synthetic test fixture is never user approval. If the agent cannot listen or inspect the output, record the limitation and keep it a draft rather than inventing a pass.
 
 ## Websites and live motion

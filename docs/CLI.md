@@ -28,6 +28,10 @@ Run `python -S studio.py --help` for the complete parser and subcommand help.
 | director captions JOB --alignment source/alignment.json | Convert real aligned word timestamps into scene cues and UTF-8 SRT |
 | director feedback JOB --at SEC --x 0..1 --y 0..1 --comment TEXT | Queue location-specific feedback against scene/time; no automatic edit |
 | director feedback-list JOB | Read queued feedback |
+| walk-talk matte JOB --base ID --mask MASK_ID | Combine a registered grayscale video with the base and register a new silent VP9 foreground |
+| walk-talk matte JOB --base ID --model PATH | Optional offline RVM segmentation using verified local ONNX weights. Use the [RVM environment](KINETIC_WALK_TALK.md#lokalne-wycinanie-sylwetki) without `-S` |
+| editor dailies JOB --render PATH [--source notes/hits.json] | [Review frame cadence and compare visual hits with measured audio attacks](EDITOR_WORKSPACE.md#frame-and-audio-review) |
+| editor otio JOB | Export picture cuts and audio from the current assembly timeline into a new OTIO file |
 | walk-talk compose JOB | Compose registered full-length footage, optional aligned alpha foreground, timed captions and hero words into HyperFrames sources |
 | render-hype JOB --scene source/index.hype --name NAME | Validate and render with the installed Hypermotion desktop/CLI, record provenance and probe |
 | kinetic setup --source PATH / doctor | Verify and cache the separately obtained pinned Kinetic Film package; inspect optional local dependencies |

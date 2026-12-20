@@ -218,5 +218,28 @@ class FilmWorkflowTests(unittest.TestCase):
             shotcraft_compose.compose(self.job,"flying-words",spec)
 
 
+class PostProductionPlanTests(unittest.TestCase):
+    def test_depth_prompts_point_to_matting_before_compose(self):
+        self.assertEqual(film_plan.plan("Napis za mną")["route"], "kinetic-walk-talk")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = core.create_job("Matte", "kinetic-walk-talk", "9:16", 2, "pl", Path(tmp))
+            core.write(folder / "assets.json", {"items": [{"id": "source", "path": "assets/base.mp4"}]})
+            core.write(folder / "source/walk-talk.json", {"accents": [{"behind_subject": True}]})
+            plan = film_plan.plan("Złóż film", folder)
+            self.assertEqual(plan["next_commands"][0][-3:], ["walk-talk", "matte", "--help"])
+
+    def test_current_render_and_canonical_timeline_drive_editor_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = core.create_job("Export", "editing", "16:9", 2, "pl", Path(tmp))
+            self.assertIn("plan", film_plan.plan("Export OTIO", folder)["next_commands"][0])
+            core.write(folder / "timeline.json", {"clips": [{"asset_id": "base"}]})
+            self.assertIn("otio", film_plan.plan("Eksport do DaVinci Resolve", folder)["next_commands"][0])
+            job = core.read(folder / "job.json")
+            job["render"] = "renders/latest.mp4"
+            core.write(folder / "job.json", job)
+            cmd = film_plan.plan("Sprawdź płynność", folder)["next_commands"][0]
+            self.assertEqual(cmd[-4:], ["dailies", str(folder), "--render", job["render"]])
+
+
 if __name__ == "__main__":
     unittest.main()

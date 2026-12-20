@@ -15,6 +15,9 @@ Check git status, studio.py doctor, job.json, brief.json, intake.json, preferenc
 | Compare visual approaches | editor directions JOB | Three initial SVG studies; customize before production |
 | Recall real choices | editor preferences JOB | Job-local preferences and evidence |
 | Montage | editor plan JOB --source source/plan.json, then render-assembly JOB | Validated canonical timeline and FFmpeg export |
+| Moving text behind a presenter | walk-talk matte JOB --base ID --mask MASK_ID or --model PATH | New registered foreground. Inspect it and assign both IDs before composing |
+| Hand off footage edits | editor otio JOB | Versioned OTIO assembly with relative media links |
+| Check repeated frames or off-beat cuts | editor dailies JOB --render renders/VERSION.mp4 | Review links and signed audio offsets for the encoded file |
 | Custom motion | source/index.html, then render-html JOB --name VERSION | HyperFrames export with provenance |
 | Explain a mechanism | styles recipe flat-vector or isometric-line-art | Art direction guidance; build actual scene |
 | Review | editor qa JOB --render renders/VERSION.mp4 | Technical findings and explicit unchecked areas |

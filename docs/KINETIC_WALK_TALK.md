@@ -43,6 +43,36 @@ python -S studio.py asset-add JOB --file base.mp4 --source "Własne nagranie" --
 python -S studio.py asset-add JOB --file presenter-alpha.webm --source "Wycięcie z własnej bazy" --rights "Własny materiał" --purpose "Sylwetka przed tekstem"
 ```
 
+## Lokalne wycinanie sylwetki
+
+Jeśli masz już przezroczysty WebM, zarejestruj go bezpośrednio. Gdy masz tylko bazę, wybierz jeden z dwóch wariantów. Oba wymagają FFmpeg z `libvpx-vp9` i ffprobe. Użyj identyfikatorów zwróconych przez `asset-add`.
+
+**Mam gotową maskę.** Zarejestruj też film w odcieniach szarości. Biel oznacza postać, czerń oznacza tło. Taką maską może być np. wynik `--output-alpha` z [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting).
+
+```bash
+python -S studio.py walk-talk matte JOB --base ID_BAZY --mask ID_MASKI
+```
+
+**Mam tylko nagranie.** Pobierz [rvm_mobilenetv3_fp32.onnx z wydania v1.0.0](https://github.com/PeterL1n/RobustVideoMatting/releases/tag/v1.0.0) poza repozytorium. Sprawdź warunki użycia modelu i materiału do swojego projektu. Użyj osobnego środowiska Pythona i uruchom komendę bez `-S`.
+
+```bash
+python -m venv .venv
+# Linux i macOS
+. .venv/bin/activate
+# Na Windows w PowerShell zamiast powyższego polecenia aktywacji
+# .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-rvm.txt
+python studio.py walk-talk matte JOB --base ID_BAZY --model /path/to/rvm_mobilenetv3_fp32.onnx
+```
+
+Model działa lokalnie na CPU, klatka po klatce. Program sprawdza SHA-256 wag przed uruchomieniem i nie pobiera ich samodzielnie. Jest to opcjonalny etap. Wariant z gotową maską działa bez pakietów pip.
+
+Obraz i maska muszą obejmować czas produkcji, mieć taki sam kadr, rozdzielczość i stały klatkaż. Użyj plików MP4, MOV lub WebM z parzystymi wymiarami, kwadratowymi pikselami, bez obrotu w metadanych, od czasu zero. W przypadku nagrania z telefonu najpierw przygotuj właściwie obróconą bazę o stałym klatkażu. Dopiero z niej wyprowadź maskę.
+
+Polecenie rejestruje nowy, wyciszony WebM z alfą. Wstaw zwrócone `background_asset` i `foreground_asset` do `source/walk-talk.json` i ustaw `behind_subject` przy wybranym haśle. Plik z tekstami zostaje bez zmian. Po zmianie ujęcia wykonaj nową maskę. Kompozycja sprawdza zgodność sumy nagrania z zapisaną sumą bazy maski.
+
+Licznik `frames_with_alpha_contrast` podaje, ile klatek ma jednocześnie przezroczyste i kryjące obszary w próbce 32 × 32. Brak takich klatek przerywa zapis. Obejrzyj włosy, palce i ruch przy krawędzi kadru, szczególnie po zmianie ujęcia. Maska może objąć kilka osób.
+
 ## Specyfikacja kompozycji
 
 Edytuj `source/walk-talk.json`. Poniższe identyfikatory są opisowe; wstaw rzeczywiste
