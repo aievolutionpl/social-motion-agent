@@ -7,13 +7,18 @@ import creative_skills
 import studio_core as core
 import style_feedback
 
+BEHIND = r"za (?:jego |jej )?(?:sylwetk|osob|prezenter|postaci|mna\b)|behind (?:the )?(?:person|subject|presenter|me\b)"
+
+OTIO = r"\b(?:otio|opentimelineio|davinci resolve|premiere pro)\b"
+
 # Specific formats precede broad words such as "rolka" and "produkt".
 RULES = (
-    ("kinetic-walk-talk", r"walk[ -]?(and[ -]?)?talk|id[aą]c\w* prezent|chodz\w* prezent|za (?:jego |jej )?(?:sylwetk|osob|prezenter)|behind (?:the )?(?:person|subject|presenter)"),
+    ("kinetic-walk-talk", r"walk[ -]?(and[ -]?)?talk|id[aą]c\w* prezent|chodz\w* prezent|" + BEHIND),
     ("kinetic-launch", r"kinetic[ -]launch|kinetyczn\w* (?:teaser|premier)|typograph\w* launch"),
     ("tutorial", r"tutorial|poradnik|krok po kroku|step.by.step"),
     ("showcase", r"nagran\w* ekranu|screen record|demo (?:aplikac|produkt|app)|app demo"),
     ("repurpose", r"repurpose|przerob|z podcastu"), ("shorts", r"rolk|reel|short|tiktok"),
+    ("editing", OTIO),
     ("explainer", r"explain|wyjasn|wytlumacz"), ("launch", r"launch|premier|teaser"),
     ("youtube", r"youtube|rozdzial"), ("editing", r"zmontuj|montaz|footage|wywiad|edit"),
     ("captions", r"napis|caption|subtitl"), ("typography", r"typograf|typograph"),
@@ -42,14 +47,17 @@ def plan(brief, folder=None, *, kind=None, profile=None):
     ids = {item["id"] for item in assets}
     footage = [a for a in assets if Path(a["path"]).suffix.lower() in (".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v")]
     missing = []
+    needs_matte = False
     if selected in ("editing", "shorts", "repurpose", "kinetic-walk-talk", "tutorial", "showcase") and not footage:
         missing.append("Nagranie źródłowe" if selected not in ("tutorial","showcase") else "Nagranie ekranu aplikacji")
     if selected == "kinetic-walk-talk":
         walk = {}
         if folder and (folder / "source/walk-talk.json").is_file():
             walk = core.read(folder / "source/walk-talk.json")
-        if re.search(r"za (?:jego |jej )?(?:sylwetk|osob|prezenter)|behind", plain) and walk.get("foreground_asset") not in ids:
-            missing.append("Maska alfa prezentera do tekstu za sylwetką")
+        depth = re.search(BEHIND, plain) or any(a.get("behind_subject") for a in walk.get("accents", []))
+        if depth and walk.get("foreground_asset") not in ids:
+            needs_matte = True
+            missing.append("Maska alfa prezentera. Użyj walk-talk matte z maską wideo lub lokalnym modelem RVM.")
         if not walk.get("captions"):
             missing.append("Zmierzone czasy wypowiedzi")
     if selected == "kinetic-launch":
@@ -59,20 +67,35 @@ def plan(brief, folder=None, *, kind=None, profile=None):
     aspect = aspect_match[0] if aspect_match else ("9:16" if selected in ("shorts", "kinetic-walk-talk") or "pion" in plain else "16:9")
     duration_match = re.search(r"(\d+(?:[.,]\d+)?)[ -]*(?:sek|sec|s\b)", plain)
     duration = float(duration_match[1].replace(",", ".")) if duration_match else 20.0
+    export_cut = folder and re.search(OTIO, plain)
+    check_render = job.get("render") and re.search(
+        r"dailies|plynnosc|przycieci|klatkaz|stutter|synchronizac|audio sync", plain)
     if folder is None:
         commands = [command + ["new", brief, "--kind", selected, "--profile", profile or "local",
                                "--format", aspect, "--duration", str(duration)]]
+    elif export_cut:
+        if core.read(folder / "timeline.json").get("clips"):
+            commands = [command + ["editor", "otio", str(folder)]]
+        else:
+            missing.append("Lista klipów w timeline.json do eksportu OTIO")
+            commands = [command + ["editor", "plan", str(folder)]]
+    elif check_render:
+        commands = [command + ["editor", "dailies", str(folder), "--render", job["render"]]]
     elif not assets and missing:
         commands = [command + ["asset-add", str(folder), "--help"]]
     elif selected == "kinetic-walk-talk":
-        commands = [command + ["walk-talk", "compose", str(folder)]] if walk else [
-            command + ["walk-talk", "prepare", str(folder), "--mode", "footage"]]
+        if not walk:
+            commands = [command + ["walk-talk", "prepare", str(folder), "--mode", "footage"]]
+        elif needs_matte:
+            commands = [command + ["walk-talk", "matte", "--help"]]
+        else:
+            commands = [command + ["walk-talk", "compose", str(folder)]]
     elif footage:
         commands = [command + ["selects", str(folder), "--query", brief], command + ["variants", "openings", str(folder), "--query", brief]]
     else:
         commands = [command + ["resume", str(folder)]]
     # An Instagram-specific editorial planning step, without changing production routing.
-    if aspect == "9:16" and re.search(r"rolk|reels?|instagram", plain):
+    if not (export_cut or check_render) and aspect == "9:16" and re.search(r"rolk|reels?|instagram", plain):
         reels_cmd = command + ["reels", "plan", brief]
         if folder and job.get("format") == "9:16":
             reels_cmd += ["--job", str(folder)]

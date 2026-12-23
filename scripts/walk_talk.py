@@ -148,7 +148,7 @@ def media(folder, asset_id, role, duration, fps):
         if not math.isfinite(length) or length + 1 / fps < duration:
             raise ValueError(f"{role} must cover the full job duration")
     return {"path": path, "sha256": item["sha256"], "id": asset_id,
-            "image": path.suffix.lower() in IMAGES, "stream": stream,
+            "image": path.suffix.lower() in IMAGES, "stream": stream, "matte": item.get("matte"),
             "has_audio": any(s["codec_type"] == "audio" for s in streams)}
 
 
@@ -166,6 +166,9 @@ def compose(folder: Path):
         if spec.get(role + "_asset"):
             loaded[role] = media(folder, spec[role + "_asset"], role, info["duration_sec"], info["fps"])
     if "foreground" in loaded:
+        matte = loaded["foreground"].get("matte")
+        if matte is not None and matte.get("base_sha256") != loaded["background"]["sha256"]:
+            raise ValueError("Generated matte belongs to a different background. Rebuild it for this take.")
         base, front = loaded["background"]["stream"], loaded["foreground"]["stream"]
         if (base["width"], base["height"]) != (front["width"], front["height"]):
             raise ValueError("Background and foreground must have identical dimensions and crop")

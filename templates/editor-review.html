@@ -1,11 +1,41 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review filmu</title>
 <style>body{max-width:1000px;margin:30px auto;padding:20px;background:#14191e;color:#f5f0e9;font:17px system-ui}video{width:100%;max-height:65vh;background:black}button,textarea{font:inherit;padding:12px;margin:8px 0}textarea{width:95%}li{margin:12px 0}button{cursor:pointer}#status{color:#d7ff85}</style>
 <h1>Obejrzyj. Zaznacz. Dopracuj.</h1><p>Kliknij w kadr, aby zatrzymać film i zaznaczyć miejsce uwagi. Komentarze dotyczą aktualnej wersji. Eksportuj je przed zmianą urządzenia.</p><!--VIDEOS-->
+<style>
+#dailies{margin:18px 0;padding:16px;background:#202930;border-radius:12px}
+#dailies summary{cursor:pointer;color:#d7ff85;font-weight:650}
+#dailies p{font-size:.93rem;color:#ced5db;line-height:1.45}
+#cues{display:flex;flex-wrap:wrap;gap:8px;max-height:32vh;overflow:auto;padding:3px}
+#cues button{margin:0;border:1px solid #62727c;background:#14191e;color:inherit;border-radius:8px;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;text-align:left}
+#cues button:hover,#cues button:focus-visible{border-color:#d7ff85;color:#d7ff85}
+</style>
+<details id="dailies" hidden>
+<summary></summary>
+<p>Kliknij, żeby zobaczyć pół sekundy przed wskazanym miejscem. Sprawdź ruch i odsłuchaj dźwięk. Zmiana głośności może pochodzić z mowy lub szumu.</p>
+<div id="cues"></div>
+</details>
 <p id="point">Punkt: środek kadru</p><label for="comment">Co zachować lub poprawić?</label><textarea id="comment" maxlength="2000"></textarea><button id="add">Dodaj uwagę</button> <button id="export">Eksportuj komentarze JSON</button><p role="status" id="status"></p><ol id="comments"></ol>
 <script>
 const payload=/*PAYLOAD*/;
 const video=document.querySelector('#video'), text=document.querySelector('#comment'), list=document.querySelector('#comments'), status=document.querySelector('#status');
 const key='social-motion-review:'+payload.sha256; let comments=[],x=.5,y=.5;
+if(payload.cues?.length){
+  const panel=document.querySelector('#dailies');
+  panel.hidden=false;
+  panel.open=true;
+  panel.querySelector('summary').textContent='Do sprawdzenia ('+payload.cues.length+')';
+  for(const cue of payload.cues){
+    const button=document.createElement('button');
+    button.textContent=cue.at.toFixed(3)+' s · '+cue.text;
+    button.onclick=()=>{
+      video.pause();
+      video.currentTime=Math.max(0,cue.at-.5);
+      x=y=.5;
+      document.querySelector('#point').textContent='Punkt: środek kadru';
+    };
+    document.querySelector('#cues').append(button);
+  }
+}
 try{comments=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(comments))comments=[]}catch(e){status.textContent='Pamięć przeglądarki niedostępna; eksportuj komentarze.'}
 function show(){list.replaceChildren();for(const c of comments){const li=document.createElement('li');li.textContent=`${c.at.toFixed(2)} s — ${c.text}`;list.append(li)}}show();
 video.addEventListener('click',e=>{video.pause();const r=video.getBoundingClientRect(),ratio=video.videoWidth/video.videoHeight;if(!Number.isFinite(ratio))return;const w=Math.min(r.width,r.height*ratio),h=w/ratio,left=r.left+(r.width-w)/2,top=r.top+(r.height-h)/2;x=Math.max(0,Math.min(1,(e.clientX-left)/w));y=Math.max(0,Math.min(1,(e.clientY-top)/h));document.querySelector('#point').textContent=`${video.currentTime.toFixed(2)} s · ${(100*x).toFixed(0)}%, ${(100*y).toFixed(0)}%`;});

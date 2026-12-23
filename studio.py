@@ -70,10 +70,10 @@ def main():
     p.add_argument("action", choices=("list", "find", "show"))
     p.add_argument("query", nargs="?", default="")
     p.add_argument("--category", choices=("3d", "paper", "data", "ui-type"))
-    p = sub.add_parser("editor", help="Media inventory, visual choices, preferences, edit plan, review and export QA")
-    p.add_argument("action", choices=("inventory", "directions", "preferences", "plan", "review", "feedback-import", "qa"))
+    p = sub.add_parser("editor", help="Inventory, preferences, edit plan, OTIO handoff, frame/audio review and QA")
+    p.add_argument("action", choices=("inventory", "directions", "preferences", "plan", "review", "feedback-import", "qa", "dailies", "otio"))
     p.add_argument("job")
-    p.add_argument("--source", help="Job-relative JSON update/import")
+    p.add_argument("--source", help="Job-relative JSON update/import or optional visual hit list for dailies")
     p.add_argument("--render", help="Job-relative rendered video")
     p.add_argument("--previous", help="Job-relative previous version for comparison")
     p = sub.add_parser("walk-talk", help="Prepare and compose vertical presenter reels; no paid generation")
@@ -81,6 +81,12 @@ def main():
     wp = ws.add_parser("prepare", help="Create editable script/timing/shot/sound planning files")
     wp.add_argument("job")
     wp.add_argument("--mode", choices=walk_talk.MODES, default="footage")
+    wp = ws.add_parser("matte", help="Build a silent VP9 alpha foreground from registered footage")
+    wp.add_argument("job")
+    wp.add_argument("--base", required=True, help="Registered full-length base video ID")
+    mask = wp.add_mutually_exclusive_group(required=True)
+    mask.add_argument("--mask", help="Registered, aligned luma video ID (white = subject)")
+    mask.add_argument("--model", type=Path, help="Local RVM MobileNetV3 FP32 ONNX model (requires optional packages, omit -S)")
     wp = ws.add_parser("compose", help="Compose registered base footage, optional alpha foreground and timed text")
     wp.add_argument("job")
     p = sub.add_parser("director", help="Beat sheets, upstream handoffs, narration cues and point-to-edit feedback")
@@ -256,6 +262,9 @@ def main():
                 result = getattr(editor_workspace, action)(folder)
             elif action in ("preferences", "plan"):
                 result = getattr(editor_workspace, action)(folder, args.source)
+            elif action == "otio":
+                from editor_otio import export_otio
+                result = export_otio(folder)
             elif action == "feedback-import":
                 if not args.source:
                     raise ValueError("Provide --source")
@@ -263,13 +272,24 @@ def main():
             else:
                 if not args.render:
                     raise ValueError("Provide --render")
-                result = (editor_workspace.review(folder, args.render, args.previous) if action == "review"
-                          else editor_workspace.quality(folder, args.render))
+                if action == "dailies":
+                    from editor_dailies import dailies
+                    result = dailies(folder, args.render, args.source)
+                elif action == "review":
+                    result = editor_workspace.review(folder, args.render, args.previous)
+                else:
+                    result = editor_workspace.quality(folder, args.render)
             emit(result)
             return int(action == "qa" and not result["technical_passed"])
         elif args.command == "walk-talk":
             folder = job_path(args.job)
-            emit(walk_talk.prepare(folder, args.mode) if args.walk_talk_action == "prepare" else walk_talk.compose(folder))
+            if args.walk_talk_action == "matte":
+                from presenter_matte import matte
+                emit(matte(folder, args.base, mask=args.mask, model=args.model))
+            elif args.walk_talk_action == "prepare":
+                emit(walk_talk.prepare(folder, args.mode))
+            else:
+                emit(walk_talk.compose(folder))
         elif args.command == "director":
             folder = job_path(args.job)
             if args.action == "plan":

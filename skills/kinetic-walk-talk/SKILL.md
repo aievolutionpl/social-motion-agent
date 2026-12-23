@@ -17,6 +17,8 @@ Znajdź checkout po `studio.py` i `config/routes.json`; nie wyprowadzaj jego śc
 
 Wpisz rzeczywiste znaczniki słów i ID z `asset-add` do `source/walk-talk.json`. `walk-talk compose JOB` tworzy edytowalny `source/index.html`: tło → hasła za sylwetką → dopasowana warstwa alpha → hasła z przodu i podpisy. Najpierw przygotuj bazowy film o długości całej produkcji. Przezroczysta sylwetka wymaga osobnego wycięcia i identycznych czasów oraz kadrowania; komenda nie segmentuje człowieka. Zachowaj oryginalny dźwięk bazy albo dostarcz jeden pełny miks jako `audio_asset`. `sound_cues` są opisem, nie syntezą dźwięku.
 
+Gdy brakuje sylwetki, użyj `python -S studio.py walk-talk matte JOB --base ID --mask ID_MASKI` z dopasowaną maską wideo lub `python studio.py walk-talk matte JOB --base ID --model PATH` z lokalnym RVM FP32. Szczegóły i zależności są w `docs/KINETIC_WALK_TALK.md`. Przenieś oba zwrócone ID do specyfikacji. Sprawdź krawędzie i tekst w ruchu po renderze. Do wykrywania powtórzeń klatek i przesunięć dźwięku użyj `editor dailies JOB --render PATH`.
+
 Wykorzystuj istniejące intake, brief, research i storyboard. Komendy prepare/compose nie wypełniają odpowiedzi ani nie zatwierdzają etapów. Renderuj przez `render-html`, potem wykonaj `probe`, `sheet`, recenzję i `pack`. Źródła i media pozostają w `output/jobs/<id>/`. Dla SFX z biblioteki stosuj `SOUND EFFECTS/README.md`, w tym limit gain 0.5. Generowanie ujęć AI odbywa się przez rzeczywiście dostępnego dostawcę w zakresie autoryzacji użytkownika.
 
 ## Rozpoczęcie zadania

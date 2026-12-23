@@ -192,7 +192,21 @@ Agent nigdy nie podmienia po cichu silnika, o który prosisz. Generowanie ujęć
 
 **Trzy filmy do oceny.** Po renderze agent otwiera jedną galerię HTML z trzema pełnymi wersjami i dźwiękiem. Klikasz gwiazdki, wpisujesz komentarz albo mówisz, co zachować. Z surowego nagrania można też wcześniej porównać trzy krótkie otwarcia wybrane na podstawie wypowiedzi. [Galeria i wybór ujęć](docs/FILM_REVIEW.md)
 
-**`studio.py editor`** łączy sześć etapów pracy montażysty:
+**Napisy za postacią, kontrola ruchu i eksport montażu**
+
+> Zrób z mojego nagrania rolkę 9:16. Umieść hasło za mną. Sprawdź, czy ruch się nie zacina i czy cięcia trafiają w akcenty muzyczne. Pokaż mi miejsca, które mam obejrzeć.
+
+Agent może wyciąć sylwetkę na komputerze z opcjonalnym modelem RVM albo wczytać gotową maskę wideo. Po renderze otworzysz podgląd ze znacznikami, które przenoszą cię tuż przed podejrzany fragment. Jeśli przekazujesz montaż drugiej osobie, możesz też wyeksportować cięcia i ścieżki audio z `timeline.json` do OpenTimelineIO.
+
+```bash
+python -S studio.py walk-talk matte JOB --base ID_BAZY --mask ID_MASKI
+python -S studio.py editor dailies JOB --render renders/rolka.mp4
+python -S studio.py editor otio JOB
+```
+
+To trzy niezależne komendy. [Przygotowanie sylwetki i modelu RVM](docs/KINETIC_WALK_TALK.md#lokalne-wycinanie-sylwetki) · [Podgląd i eksport OTIO](docs/EDITOR_WORKSPACE.md#frame-and-audio-review). Do OTIO trafia montaż z klipów. Animacje HTML, kadrowanie i miks trzeba odtworzyć w edytorze.
+
+**Narzędzia montażysty w `studio.py editor`**
 
 | Funkcja | Co otrzymujesz |
 |---|---|
@@ -202,6 +216,8 @@ Agent nigdy nie podmienia po cichu silnika, o który prosisz. Generowanie ujęć
 | `plan` | Edytowalny timeline, kontrolę zakresów klipów i kopię poprzedniej wersji |
 | `review` | Dwie wersje filmu, komentarze z czasem i miejscem w kadrze, eksport JSON |
 | `qa` | Kontrolę dekodowania, formatu, czasu, obecności audio oraz czarnych i zamrożonych fragmentów |
+| `dailies` | Powtarzające się klatki, różnice między cięciem a akcentem audio i podgląd z klikalnymi znacznikami |
+| `otio` | Edytowalny montaż z odnośnikami do zarejestrowanych plików |
 
 [Instrukcja edytora](docs/EDITOR_WORKSPACE.md). Automatyczny raport nie zastępuje oglądania i odsłuchu.
 
@@ -238,7 +254,7 @@ python -S studio.py ruch lint output/jobs/ID/source/index.html
 
 ### Kinetic Walk & Talk
 
-Pionowe rolki z chodzącym prezenterem, małymi podpisami i dużymi hasłami, także za sylwetką. `walk-talk prepare` i `walk-talk compose` tworzą edytowalne źródła HyperFrames z dostarczonych mediów i rzeczywistych czasów tekstu. Generowanie ujęć i segmentacja to osobne narzędzia. [Skill](skills/kinetic-walk-talk/SKILL.md) · [Instrukcja](docs/KINETIC_WALK_TALK.md)
+Pionowe rolki z chodzącym prezenterem, małymi podpisami i dużymi hasłami, także za sylwetką. `walk-talk prepare` i `walk-talk compose` tworzą edytowalne źródła HyperFrames z dostarczonych mediów i rzeczywistych czasów tekstu. Moduł `walk-talk matte` wycina postać lokalnie z użyciem RVM lub osobnej maski. Generowanie ujęć wymaga osobnego narzędzia. [Skill](skills/kinetic-walk-talk/SKILL.md) · [Instrukcja](docs/KINETIC_WALK_TALK.md)
 
 ### Kinetic launch
 

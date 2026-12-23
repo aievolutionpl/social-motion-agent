@@ -224,11 +224,13 @@ def quality(folder, render):
     return report
 
 
-def review(folder, render, previous=None):
+def review(folder, render, previous=None, *, cues=None):
     source = core.local(folder, render)
     identity = core.sha(source)
     dest = version_dir(folder, 'review')
     payload = {'render': render, 'sha256': identity, 'duration': number(probe(source)['format']['duration'])}
+    if cues is not None:
+        payload['cues'] = cues
     videos = '<video id="video" controls src="../../' + quote(render, safe='/') + '"></video>'
     if previous:
         core.local(folder, previous)
