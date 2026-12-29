@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 import unittest
@@ -38,6 +39,8 @@ class ReelsPlannerTests(unittest.TestCase):
                         if i:
                             self.assertEqual(p["beats"][i-1]["end_frame_exclusive"], beat["start_frame"])
                     self.assertFalse(p["rendered"] or p["approved"] or p["published"])
+                    self.assertEqual([b["start_frame"] for b in p["beats"]], [b["start_frame"] for b in p["alternative_beats"]])
+                    self.assertEqual(len(p["alternative_beats"]), 4)
 
     def test_topic_and_invalid_inputs(self):
         self.assertEqual(reels.plan("Tutorial: automatyzacja workflow Codex")["primary"]["id"], "workflow-reveal")
@@ -46,6 +49,13 @@ class ReelsPlannerTests(unittest.TestCase):
                 reels.plan("test", value)
         with self.assertRaises(ValueError):
             reels.plan("test", recipe="unknown")
+
+    def test_safe_insets_at_job_resolution(self):
+        p = reels.plan("demo", width=720, height=1280, safe_insets=(.1,.15,.2,.05))
+        self.assertEqual(p["safe_area"]["pixel_rect"], {"x":36,"y":128,"width":576,"height":896})
+        for bad in ((.5,.1,.4,.1), (float("nan"),0,0,0), (False,0,0,0), (0,0,0)):
+            with self.subTest(insets=bad), self.assertRaises(ValueError):
+                reels.plan("test", safe_insets=bad)
 
     def test_cli_and_standard_film_route(self):
         r = subprocess.run([sys.executable, "-S", str(ROOT / "studio.py"), "reels", "plan",
@@ -99,6 +109,49 @@ class ReferenceTests(unittest.TestCase):
                 reels.validate_reference(self.folder, dict(self.data, **change))
         with self.assertRaises(ValueError):
             reels.save_reference(self.folder, "../outside.json")
+
+
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+class InspectionTests(unittest.TestCase):
+    def test_real_synthetic_cut_evidence_and_integrity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            media = folder / "reference.mp4"
+            subprocess.run(["ffmpeg", "-v", "error", "-nostdin",
+                "-f", "lavfi", "-i", "color=black:s=160x240:r=12:d=1",
+                "-f", "lavfi", "-i", "color=white:s=160x240:r=12:d=1",
+                "-f", "lavfi", "-i", "color=red:s=160x240:r=12:d=1",
+                "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]",
+                "-map", "[v]", "-c:v", "libx264", "-threads", "1", str(media)],
+                check=True, capture_output=True)
+            asset = {"id":"a-test", "path":media.name, "sha256":core.sha(media),
+                "rights":"original synthetic", "source":"fixture"}
+            core.write(folder / "assets.json", {"items":[asset]})
+            with self.assertRaises(ValueError):
+                reels.inspect_reference(folder, asset["id"])
+            for opts in ({"samples": 13}, {"max_seconds": float("nan")}, {"threshold": .99}):
+                with self.subTest(opts=opts), self.assertRaises(ValueError):
+                    reels.inspect_reference(folder, asset["id"], authorized_for_analysis=True, **opts)
+            result = reels.inspect_reference(folder, asset["id"], authorized_for_analysis=True, samples=6)
+            report = result["inspection"]
+            self.assertEqual(len(report["samples"]), 6)
+            self.assertTrue(any(abs(t - 1) < .15 for t in report["candidate_cuts_sec"]))
+            self.assertTrue(any(abs(t - 2) < .15 for t in report["candidate_cuts_sec"]))
+            self.assertTrue((folder / result["gallery"]).is_file())
+            self.assertFalse(report["semantic_analysis"] or report["beat_analysis"] or report["rights_verified"])
+            evidence = {"path": result["report"], "sha256": result["report_sha256"]}
+            data = {"schema_version":1, "reference_asset_id":asset["id"], "reference_sha256":asset["sha256"],
+                    "authorized_for_analysis": True, "observations":[{"aspect":"rhythm","kind":"observed",
+                    "note":"synthetic cuts", "evidence":"contact sheet"}],"keep":["timing"],"change":["palette"],
+                    "inspection_report": evidence}
+            self.assertEqual(reels.validate_reference(folder, data)["inspection_report"], evidence)
+            with self.assertRaises(ValueError):
+                reels.validate_reference(folder, dict(data, inspection_report=dict(evidence, sha256="0"*64)))
+            frame = folder / report["samples"][0]["path"]
+            self.assertEqual(core.sha(frame), report["samples"][0]["sha256"])
+            frame.write_bytes(b"modified")
+            with self.assertRaises(ValueError):
+                reels.validate_reference(folder, data)
 
 
 if __name__ == "__main__":

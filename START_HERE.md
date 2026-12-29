@@ -40,7 +40,7 @@ Built-in motion presets (19, including the 2026 trend pack: liquid-glass, retro-
 
 For an editing consultation, run `python -S studio.py directions session --for "temat filmu" --mode footage` (also `product`, `explainer`) and follow [Editing partner](skills/creative-director/references/editor-session.md). This prepares choices; it does not render or approve a film.
 
-Instagram/Reels: read `skills/creative-director/references/reels-director.md` and run `python -S studio.py reels list` or `python -S studio.py reels plan "20 s rolka o produkcie"`. This is an editorial plan, not an approved render. Keep the existing job and evidence gates.
+Instagram/Reels: read `skills/creative-director/references/reels-director.md` and run `python -S studio.py reels list` or `python -S studio.py reels plan "20 s rolka o produkcie"`. For an authorized registered reference, use `python -S studio.py reels inspect JOB --asset ASSET_ID --authorized-for-analysis` and inspect its measured contact sheet before saving observations. This is an editorial plan, not an approved render. Keep the existing job and evidence gates.
 
 GSAP Motion Craft: `python -S studio.py gsap list` and `python -S studio.py gsap demo --render`. Read `skills/creative-director/references/gsap-motion-craft.md`; selected official guidance is bundled locally with its MIT license. Keep the existing HyperFrames/FFmpeg gates.
 
