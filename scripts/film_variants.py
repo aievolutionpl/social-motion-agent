@@ -93,8 +93,20 @@ def opening_sources(folder, query):
             length, asset = usable[item["asset_id"]]
             seconds = min(3, item["out_sec"] - item["in_sec"], length - item["in_sec"])
             if seconds >= .1:
+                # The preview is capped at three seconds. Do not attribute words
+                # from the unplayed tail of a longer measured thought to the clip.
+                preview_end = item["in_sec"] + seconds
+                clipped = preview_end < item["out_sec"] - 1e-6
+                quote = item["quote"]
+                reason = item["reason"]
+                if clipped:
+                    complete = [r["quote"] for r in item.get("source_ranges", [])
+                                if r["in_sec"] >= item["in_sec"] - 1e-6
+                                and r["out_sec"] <= preview_end + 1e-6]
+                    quote = " ".join(complete)
+                    reason += "; skrócony podgląd — odsłuchaj pełną wypowiedź w selects"
                 cuts.append({"asset": asset["path"], "sha256": asset["sha256"], "start": item["in_sec"],
-                             "duration": seconds, "quote": item["quote"], "reason": item["reason"]})
+                             "duration": seconds, "quote": quote, "reason": reason})
     items = list(usable.values())
     while len(cuts) < 3:
         i = len(cuts)

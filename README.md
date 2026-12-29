@@ -121,10 +121,11 @@ Sześć autorskich receptur: Depth Typography, Spatial Product Reveal, Editorial
 ```bash
 python -S studio.py reels list
 python -S studio.py reels plan "Tutorial AI: automatyzacja workflow" --duration 20 --recipe workflow-reveal
+python -S studio.py reels inspect JOB --asset ASSET_ID --authorized-for-analysis
 python -S studio.py reels reference JOB --source notes/reference-input.json
 ```
 
-Własny profil inspiracji zapisuje obserwacje dostarczone po obejrzeniu autoryzowanego nagrania (nie automatyczna analiza). Jest powiązany z SHA zarejestrowanego materiału, a kolejne wersje nie nadpisują poprzednich. [Workflow, przykłady i format JSON](skills/creative-director/references/reels-director.md). Render nadal powstaje przez istniejący HyperFrames/FFmpeg workflow i bramki jakości.
+Własny profil inspiracji zapisuje obserwacje po obejrzeniu autoryzowanego nagrania. Opcjonalna lokalna inspekcja FFmpeg dostarcza faktycznych klatek i kandydatów cięć, bez automatycznej interpretacji obrazu. Profil wiąże SHA źródła, raportu i klatek; wersje nie nadpisują poprzednich. Selekcja nagrań grupuje całe myśli, zachowując zmierzone czasy i cytaty, i odrzuca podobne fragmenty. [Workflow, przykłady i format JSON](skills/creative-director/references/reels-director.md). Render nadal powstaje przez istniejący HyperFrames/FFmpeg workflow i bramki jakości.
 
 ## GSAP Motion Craft
 
